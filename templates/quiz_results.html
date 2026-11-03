@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result{% endblock %}
+{% block nav_title %}Quiz Result{% endblock %}
+
+{% block content %}
+
+<div class="section-card" style="text-align:center;padding:40px;">
+
+    {% if status == "Passed" %}
+
+        <div style="font-size:70px;">🎉</div>
+
+        <h1 style="color:#22c55e;">Congratulations!</h1>
+
+        <h2>You Passed</h2>
+
+    {% else %}
+
+        <div style="font-size:70px;">❌</div>
+
+        <h1 style="color:#ef4444;">Quiz Failed</h1>
+
+        <h2>Better Luck Next Time</h2>
+
+    {% endif %}
+
+    <br>
+
+    <div style="
+        background:#0f172a;
+        border-radius:15px;
+        padding:25px;
+        margin:20px 0;
+        color:white;
+    ">
+
+        <h3>Score</h3>
+
+        <h1>{{ score }} / {{ total }}</h1>
+
+        <h2>{{ percentage }}%</h2>
+
+    </div>
+
+    {% if status == "Passed" %}
+
+    <div class="result-buttons">
+
+        <a href="/course/{{ course_id }}" class="back-btn">
+            ⬅ Back To Course
+        </a>
+
+        {% if is_last_lesson %}
+
+            <a href="{{ url_for('certificate', course_id=course_id) }}"
+               class="next-btn">
+               🏆 Download Certificate
+            </a>
+
+        {% else %}
+
+            <a href="/course/{{ course_id }}?lesson={{ next_lesson_id }}"
+   class="next-btn">
+   ➜ Next Topic
+</a>
+
+        {% endif %}
+
+    </div>
+
+    {% else %}
+
+    <div class="result-buttons">
+
+        <a href="{{ url_for('quiz', lesson_id=lesson_id) }}"
+           class="retry-btn">
+           🔄 Retry Quiz
+        </a>
+
+        <a href="/course/{{ course_id }}"
+           class="back-btn">
+           ⬅ Back To Course
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+<style>
+.result-buttons{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin-top:25px;
+}
+
+.back-btn,
+.next-btn,
+.retry-btn{
+    padding:12px 25px;
+    border-radius:10px;
+    text-decoration:none;
+    color:white;
+    font-weight:bold;
+    display:inline-block;
+}
+
+.back-btn{
+    background:#2563eb;
+}
+
+.next-btn{
+    background:#16a34a;
+}
+
+.retry-btn{
+    background:#f59e0b;
+}
+</style>
+{% endblock %}
+
+
