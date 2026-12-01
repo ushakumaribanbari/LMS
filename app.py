@@ -901,64 +901,98 @@ def course_detail(course_id):
 
     
     # ==========================
-# Lesson Unlock Logic
-# ==========================
+    # Lesson Unlock Logic
+    # ==========================
 
-    cursor.execute("""
-    SELECT lesson_id
-    FROM lesson_progress
-    WHERE student_id=%s
-    AND quiz_passed=1
-    """, (user_id,))
+    user_role = session.get("role")
 
-    passed_lessons = [row["lesson_id"] for row in cursor.fetchall()]
+    # Admin aur Instructor: All lessons unlocked
+    if user_role in ("admin", "instructor"):
 
-    for i in range(len(lessons)):
+        for lesson in lessons:
+            lesson["locked"] = False
 
-        if i == 0:
-            lessons[i]["locked"] = False
-            continue
+    # Student: Unlock next lesson after passing previous quiz
+    else:
 
-        previous_id = lessons[i - 1]["id"]
+        cursor.execute("""
+            SELECT lp.lesson_id
+            FROM lesson_progress lp
+            JOIN lessons l ON l.id = lp.lesson_id
+            WHERE lp.student_id = %s
+            AND lp.quiz_passed = 1
+            AND l.course_id = %s
+        """, (user_id, course_id))
 
-        if previous_id in passed_lessons:
-            lessons[i]["locked"] = False
-        else:
-            lessons[i]["locked"] = True
-    
+        passed_lessons = [
+            row["lesson_id"] for row in cursor.fetchall()
+        ]
 
-    # Completed lessons
+        for i in range(len(lessons)):
+
+            # First lesson is always unlocked
+            if i == 0:
+                lessons[i]["locked"] = False
+
+            else:
+                previous_id = lessons[i - 1]["id"]
+                lessons[i]["locked"] = previous_id not in passed_lessons
+
+    # ==========================
+    # Completed Lessons
+    # ==========================
+
     cursor.execute("""
         SELECT lesson_id
         FROM progress
-        WHERE user_id=%s
+        WHERE user_id = %s
     """, (user_id,))
 
-    completed_lessons = [row['lesson_id'] for row in cursor.fetchall()]
+    completed_lessons = [
+        row["lesson_id"] for row in cursor.fetchall()
+    ]
+
+    # ==========================
+    # Last Watched Lesson
+    # ==========================
 
     cursor.execute("""
         SELECT lesson_id
         FROM progress
-        WHERE user_id=%s
-        AND last_watched=TRUE
+        WHERE user_id = %s
+        AND last_watched = TRUE
         ORDER BY id DESC
         LIMIT 1
-        """, (user_id,))
+    """, (user_id,))
 
     last = cursor.fetchone()
-    last_lesson_id = last['lesson_id'] if last else None
+    last_lesson_id = last["lesson_id"] if last else None
 
-    # Progress
+    # ==========================
+    # Course Progress
+    # ==========================
+
     total = len(lessons)
     completed = len(completed_lessons)
 
-    progress_percent = int((completed / total) * 100) if total > 0 else 0
+    progress_percent = (
+        int((completed / total) * 100)
+        if total > 0 else 0
+    )
 
     if progress_percent > 100:
         progress_percent = 100
 
+    # ==========================
+    # Close Database
+    # ==========================
+
     cursor.close()
     conn.close()
+
+    # ==========================
+    # Render Course Detail Page
+    # ==========================
 
     return render_template(
         "course_detail.html",
