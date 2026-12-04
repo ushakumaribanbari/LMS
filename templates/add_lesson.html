@@ -1,86 +1,322 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Add Lesson</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Lesson | LMS</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 35px 15px;
+            min-height: 100vh;
+            background: linear-gradient(
+                120deg,
+                #102b46,
+                #1d477e,
+                #254e8d
+            );
+            color: white;
+        }
+
+        /* Page Heading */
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            color: #ffffff;
+            font-size: 30px;
+            margin: 0 0 8px;
+            font-weight: 750;
+            text-shadow: 0 0 15px rgba(0, 195, 255, 0.4);
+        }
+
+        .page-header p {
+            color: #c5dcf5;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        /* Glass Form Card */
+
+        .form-container {
+            width: 95%;
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 35px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.20);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+
+        .form-section-title {
+            color: #ffffff;
+            font-size: 21px;
+            text-align: center;
+            margin: 0 0 25px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        /* Labels */
+
+        .form-container label {
+            display: block;
+            color: #eaf5ff;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 17px 0 8px;
+        }
+
+        /* Inputs */
+
+        .form-container input,
+        .form-container textarea {
+            display: block;
+            width: 100%;
+            padding: 13px 15px;
+            margin: 0 0 18px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 9px;
+            background: rgba(8, 29, 58, 0.45);
+            color: white;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: 0.3s ease;
+        }
+
+        .form-container input::placeholder,
+        .form-container textarea::placeholder {
+            color: #c1d2e7;
+        }
+
+        .form-container input:focus,
+        .form-container textarea:focus {
+            border-color: #00c8ff;
+            box-shadow: 0 0 12px rgba(0, 200, 255, 0.25);
+            background: rgba(8, 29, 58, 0.7);
+        }
+
+        .form-container textarea {
+            min-height: 125px;
+            resize: vertical;
+        }
+
+        /* Upload Fields */
+
+        .upload-box {
+            padding: 16px;
+            background: rgba(8, 29, 58, 0.35);
+            border: 1px dashed #58cfff;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .form-container input[type="file"] {
+            cursor: pointer;
+        }
+
+        .form-container input[type="file"]::file-selector-button {
+            background: linear-gradient(120deg, #00c9f5, #0878f9);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .upload-hint {
+            color: #c5dcf5;
+            font-size: 12px;
+            margin: 8px 0 0;
+        }
+
+        /* Lesson Order */
+
+        .form-container input[type="number"] {
+            max-width: 180px;
+        }
+
+        /* Save Button */
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(100deg, #00c9f5, #0878fa);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 195, 255, 0.35);
+            transition: 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 28px rgba(0, 195, 255, 0.65);
+        }
+
+        /* Back Button */
+
+        .back-link {
+            text-align: center;
+            margin-top: 25px;
+        }
+
+        .back-link a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 25px;
+            min-width: 190px;
+            border: 1px solid rgba(0, 200, 255, 0.5);
+            border-radius: 30px;
+            background: rgba(0, 145, 235, 0.15);
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 650;
+            transition: 0.3s ease;
+        }
+
+        .back-link a:hover {
+            background: linear-gradient(100deg, #00c9f5, #0878fa);
+            transform: translateY(-3px);
+            box-shadow: 0 0 22px rgba(0, 195, 255, 0.45);
+        }
+
+        /* Mobile Responsive */
+
+        @media(max-width: 600px) {
+            body {
+                padding: 20px 10px;
+            }
+
+            .form-container {
+                width: 100%;
+                padding: 22px 17px;
+            }
+
+            .page-header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
 </head>
 
-<body style="background:#0f172a; color:white; font-family:Arial;">
+<body>
 
-<div style="
-max-width:700px;
-margin:40px auto;
-background:#1e293b;
-padding:30px;
-border-radius:15px;
-">
+    <div class="page-header">
+        <h1>➕ Add Lesson</h1>
+        <p>Add learning content and resources to your course</p>
+    </div>
 
-<h1>➕ Add Lesson</h1>
+    <div class="form-container">
 
-<form method="POST" enctype="multipart/form-data">
+        <h2 class="form-section-title">Lesson Information</h2>
 
-<label>Lesson Title</label><br>
-<input type="text" name="title" required
-style="width:100%;padding:10px;margin:10px 0;"><br>
+        <form method="POST" enctype="multipart/form-data">
 
-<label>Description</label><br>
-<textarea name="description"
-style="width:100%;padding:10px;height:100px;margin:10px 0;"></textarea><br>
+            <label>Lesson Title *</label>
+            <input
+                type="text"
+                name="title"
+                placeholder="Enter lesson title"
+                required
+            >
 
-<label>YouTube Link</label><br>
-<input type="text"
-name="youtube_url"
-placeholder="https://youtu.be/xxxxxxxx"
-required
-style="width:100%;padding:10px;margin:10px 0;"><br>
+            <label>Description</label>
+            <textarea
+                name="description"
+                placeholder="Write lesson description..."
+            ></textarea>
 
-<label>Upload PDF</label><br>
+            <label>YouTube Link *</label>
+            <input
+                type="text"
+                name="youtube_url"
+                placeholder="https://youtu.be/xxxxxxxx"
+                required
+            >
 
-<input
-type="file"
-name="pdf_file"
-accept=".pdf"
-style="width:100%;padding:10px;margin:10px 0;"><br>
+            <label>Upload PDF</label>
+            <div class="upload-box">
+                <input
+                    type="file"
+                    name="pdf_file"
+                    accept=".pdf,application/pdf"
+                >
+                <p class="upload-hint">
+                    Upload PDF notes or learning material.
+                </p>
+            </div>
 
-<label>Upload PPT</label><br>
+            <label>Upload PPT</label>
+            <div class="upload-box">
+                <input
+                    type="file"
+                    name="ppt_file"
+                    accept=".ppt,.pptx"
+                >
+                <p class="upload-hint">
+                    Supported formats: PPT and PPTX.
+                </p>
+            </div>
 
-<input
-type="file"
-name="ppt_file"
-accept=".ppt,.pptx"
-style="width:100%;padding:10px;margin:10px 0;"><br>
+            <label>Quiz DOCX</label>
+            <div class="upload-box">
+                <input
+                    type="file"
+                    name="quiz_docx"
+                    accept=".doc,.docx"
+                >
+                <p class="upload-hint">
+                    Upload lesson quiz document.
+                </p>
+            </div>
 
+            <label>Lesson Order *</label>
+            <input
+                type="number"
+                name="lesson_order"
+                value="1"
+                min="1"
+                required
+            >
 
-<label>Quiz DOCX</label><br>
+            <button type="submit" class="submit-btn">
+                💾 Save Lesson
+            </button>
 
-<input
-type="file"
-name="quiz_docx"
-accept=".doc,.docx"
-style="width:100%;padding:10px;margin:10px 0;">
+        </form>
 
-<label>Lesson Order</label><br>
-<input type="number"
-name="lesson_order"
-value="1"
-required
-style="width:100%;padding:10px;margin:10px 0;"><br><br>
+        <div class="back-link">
+            <a href="/dashboard">
+                ← Back to Dashboard
+            </a>
+        </div>
 
-<button
-type="submit"
-style="
-background:#22c55e;
-color:white;
-padding:12px 25px;
-border:none;
-border-radius:8px;
-cursor:pointer;
-font-size:16px;">
-Save Lesson
-</button>
-
-</form>
-
-</div>
+    </div>
 
 </body>
 </html>

@@ -129,12 +129,26 @@
     color: #ddd;
 }
 
-        .features {
-            display: flex;
-            justify-content: space-around;
-            padding: 50px;
-            flex-wrap: wrap;
-        }
+       /* Why Choose LMS PRO - Layout Fix */
+.features {
+    display: block !important;
+    text-align: center;
+    padding: 60px 30px;
+}
+
+.features h1 {
+    width: 100%;
+    text-align: center !important;
+    margin-bottom: 45px;
+}
+
+.feature-container {
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 30px;
+}
 
        .card {
     background: rgba(255,255,255,0.08);
@@ -1046,13 +1060,15 @@ transition:.4s ease;
     0 0 35px rgba(255,255,255,.5);
 }
 
-.course-video{
+
+.course-video {
     width:100%;
     height:180px;
-    object-fit:cover;
+    object-fit:contain;
     border-radius:15px 15px 0 0;
-    background:black;
+    background:#102a47;
 }
+
 
 .hover-video{
     position:absolute;
@@ -2506,19 +2522,24 @@ Get Started
     onclick="toggleHeart(this)">
     ❤
     </div>
-{% if c.video_url %}
+
+
+
+{% if c.thumbnail %}
 <img
-src="{{ c.video_url }}"
-class="course-video">
+    src="{{ url_for('uploaded_files', filename=c.thumbnail) }}"
+    class="course-video"
+    alt="{{ c.title }}">
+{% else %}
+<div class="course-video" style="display:flex; align-items:center; justify-content:center; color:white;">
+    📚 {{ c.title }}
+</div>
+{% endif %}
 
 <video class="hover-video" muted loop>
-
-    <source src="/uploads/python-preview.mp4"
-    type="video/mp4">
-
+    <source src="/uploads/python-preview.mp4" type="video/mp4">
 </video>
 
-{% endif %}
     <h3>{{ c.title }}</h3>
     <span class="course-badge">
 🔥 BESTSELLER

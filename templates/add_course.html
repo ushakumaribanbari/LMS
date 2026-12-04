@@ -4,79 +4,315 @@
     <title>Add Course</title>
 
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f7fb;
-            margin: 0;
-            padding: 0;
-        }
+        
+* {
+    box-sizing: border-box;
+}
 
-        h2 {
-            text-align: center;
-            padding: 20px;
-            background-color: #2c3e50;
-            color: white;
-            margin: 0;
-        }
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 35px 15px;
+    min-height: 100vh;
+    background: linear-gradient(
+        120deg,
+        #102b46,
+        #1d477e,
+        #254e8d
+    );
+    color: white;
+}
 
-        .form-container {
-            width: 90%;
-            max-width: 500px;
-            margin: 40px auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
+/* Page heading */
 
-        input, textarea {
-            width: 100%;
-            padding: 12px;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 14px;
-        }
+.page-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
 
-        textarea {
-            resize: none;
-            height: 120px;
-        }
+.page-header h1 {
+    color: #08c9f5;
+    font-size: 30px;
+    margin: 0 0 8px;
+    font-weight: 750;
+    text-shadow: 0 0 15px rgba(0, 195, 255, 0.3);
+}
 
-        .btn {
-            width: 100%;
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 12px;
-            margin-top: 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-        }
+.page-header p {
+    color: #d1e1f5;
+    font-size: 14px;
+    margin: 0;
+}
 
-        .btn:hover {
-            background-color: #2980b9;
-        }
+/* Glass form card */
 
-        .back-link {
-            text-align: center;
-            margin-top: 20px;
-        }
+.form-container {
+    width: 95%;
+    max-width: 680px;
+    margin: 25px auto;
+    padding: 35px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+}
 
-        .back-link a {
-            text-decoration: none;
-            color: #2c3e50;
-            font-weight: bold;
-        }
+/* Section heading */
+
+.form-section-title {
+    color: #ffffff;
+    font-size: 21px;
+    text-align: center;
+    margin: 0 0 25px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Labels */
+
+.form-container label {
+    display: block;
+    color: #eaf5ff;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 17px 0 8px;
+}
+
+/* Inputs and dropdowns */
+
+.form-container input,
+.form-container textarea,
+.form-container select {
+    display: block;
+    width: 100%;
+    padding: 13px 15px;
+    margin: 0 0 18px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 9px;
+    background: rgba(8, 29, 58, 0.45);
+    color: white;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.form-container input::placeholder,
+.form-container textarea::placeholder {
+    color: #c1d2e7;
+}
+
+.form-container select option {
+    background: #193c67;
+    color: white;
+}
+
+.form-container input:focus,
+.form-container textarea:focus,
+.form-container select:focus {
+    border-color: #00c8ff;
+    box-shadow: 0 0 12px rgba(0, 200, 255, 0.25);
+    background: rgba(8, 29, 58, 0.7);
+}
+
+.form-container textarea {
+    min-height: 125px;
+    resize: vertical;
+}
+
+/* File upload */
+
+.upload-box {
+    padding: 18px;
+    background: rgba(8, 29, 58, 0.35);
+    border: 1px dashed #58cfff;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+
+.form-container input[type="file"] {
+    cursor: pointer;
+}
+
+.form-container input[type="file"]::file-selector-button {
+    background: linear-gradient(120deg, #00c9f5, #0878f9);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 12px;
+}
+
+.upload-hint {
+    color: #c5dcf5;
+    font-size: 12px;
+}
+
+/* Image preview */
+
+#thumbnailPreview {
+    display: none;
+    width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    margin-top: 15px;
+    padding: 6px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+}
+
+/* Submit button */
+
+.form-container button[type="submit"] {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(100deg, #00c9f5, #0878fa);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 195, 255, 0.35);
+    transition: 0.3s ease;
+}
+
+.form-container button[type="submit"]:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 28px rgba(0, 195, 255, 0.65);
+}
+
+/* Back link */
+
+.back-link {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back-link a {
+    color: #05d4ff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.back-link a:hover {
+    color: white;
+}
+
+/* Mobile responsive */
+
+@media(max-width: 600px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    .form-container {
+        width: 100%;
+        padding: 22px 17px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+    }
+}
+
+/* Add Course heading bar */
+
+.page-header {
+    text-align: center;
+    margin: 0 auto 28px;
+    padding: 20px;
+    max-width: 680px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    backdrop-filter: blur(12px);
+}
+
+.page-header h1 {
+    color: #ffffff;
+    font-size: 28px;
+    font-weight: 750;
+    margin: 0 0 7px;
+    text-shadow: 0 0 12px rgba(0, 200, 255, 0.4);
+}
+
+.page-header p {
+    color: #c5ddf5;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Back to Dashboard button */
+
+.back-link {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.back-link a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 25px;
+    min-width: 190px;
+    border: 1px solid rgba(0, 200, 255, 0.5);
+    border-radius: 30px;
+    background: rgba(0, 145, 235, 0.15);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+    box-shadow: 0 0 12px rgba(0, 195, 255, 0.12);
+    transition: all 0.3s ease;
+}
+
+.back-link a:hover {
+    background: linear-gradient(100deg, #00c9f5, #0878fa);
+    color: #ffffff;
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px rgba(0, 195, 255, 0.45);
+}
+
+
+.page-header {
+    text-align: center;
+    max-width: 680px;
+    margin: 0 auto 25px;
+    padding: 18px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.20);
+    border-radius: 15px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.page-header h2 {
+    color: #ffffff;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+    font-size: 28px;
+    text-shadow: 0 0 12px rgba(0, 200, 255, 0.4);
+}
+
     </style>
 
 </head>
 
 <body>
 
-<h2>Add Course</h2>
-
+<div class="page-header">
+    <h2>📚 Add Course</h2>
+</div>
 <div class="form-container">
 <form method="POST" enctype="multipart/form-data">
     <input type="text"
@@ -115,10 +351,50 @@
     </select>
 </div>
 
+
 <div class="mb-3">
-    <label>Thumbnail URL</label>
-    <input type="text" name="thumbnail" class="form-control" placeholder="https://example.com/image.jpg">
+    <label><b>Course Thumbnail</b></label>
+
+    <input
+        type="file"
+        name="thumbnail_file"
+        id="thumbnail_file"
+        accept="image/*"
+        class="form-control"
+        required
+    >
+
+    <br>
+
+    <img
+        id="thumbnailPreview"
+        src=""
+        alt="Thumbnail Preview"
+        style="
+            display:none;
+            width:100%;
+            max-height:200px;
+            object-fit:contain;
+            border-radius:10px;
+            border:1px solid #ccc;
+        "
+    >
 </div>
+
+<script>
+document.getElementById("thumbnail_file").addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById("thumbnailPreview");
+
+    if (file && file.type.startsWith("image/")) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = "block";
+    } else {
+        preview.style.display = "none";
+        preview.src = "";
+    }
+});
+</script>
     <br><br>
 
     <input type="text"

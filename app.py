@@ -577,31 +577,79 @@ def enroll(course_id):
     return redirect(url_for('dashboard'))
 
 
+
+
+
 # ---------------- ADD COURSE ----------------
 @app.route('/add-course', methods=['GET', 'POST'])
 @login_required
-@instructor_required # @admin_required
+@instructor_required  # @admin_required
 def add_course():
+
     if request.method == "POST":
+
         title = request.form.get('title')
         description = request.form.get('description')
         video_url = request.form.get('video_url')
         price = request.form.get('price', 0)
         category = request.form.get('category')
         level = request.form.get('level')
-        thumbnail = request.form.get('thumbnail')
-        
+
+        # ---------------- THUMBNAIL UPLOAD ----------------
+        thumbnail_file = request.files.get('thumbnail_file')
+        thumbnail_path = ""
+
+        if not thumbnail_file or thumbnail_file.filename == "":
+            flash("Please upload a course thumbnail.", "error")
+            return redirect(url_for('add_course'))
+
+        allowed_extensions = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
+
+        original_filename = secure_filename(thumbnail_file.filename)
+        extension = original_filename.rsplit('.', 1)[-1].lower() if '.' in original_filename else ''
+
+        if extension not in allowed_extensions:
+            flash("Only PNG, JPG, JPEG, WEBP and GIF images are allowed.", "error")
+            return redirect(url_for('add_course'))
+
+        # Unique filename
+        thumbnail_filename = f"{uuid.uuid4().hex}.{extension}"
+
+        # Save inside uploads/thumbnails
+        thumbnail_folder = os.path.join(
+            app.root_path, 'uploads', 'thumbnails'
+        )
+        os.makedirs(thumbnail_folder, exist_ok=True)
+
+        thumbnail_file.save(
+            os.path.join(thumbnail_folder, thumbnail_filename)
+        )
+
+        # Database path relative to uploads folder
+        thumbnail_path = "thumbnails/" + thumbnail_filename
+
+        # ---------------- PDF UPLOAD ----------------
         pdf_file = request.files.get("course_pdf")
         pdf_path = ""
-        
+
         if pdf_file and pdf_file.filename != "":
             filename = secure_filename(pdf_file.filename)
-            os.makedirs("uploads/pdfs", exist_ok=True)
-            pdf_file.save(os.path.join("uploads/pdfs", filename))
-            pdf_path = "uploads/pdfs/" + filename
 
+            os.makedirs(
+                os.path.join(app.root_path, "uploads", "pdfs"),
+                exist_ok=True
+            )
+
+            pdf_file.save(
+                os.path.join(app.root_path, "uploads", "pdfs", filename)
+            )
+
+            pdf_path = "pdfs/" + filename
+
+        # ---------------- DEFAULT VIDEO URL ----------------
         if not video_url:
             title_lower = str(title).lower()
+
             if "python" in title_lower:
                 video_url = "https://www.youtube.com/embed/rfscVS0vtbw"
             elif "java" in title_lower:
@@ -613,29 +661,163 @@ def add_course():
             else:
                 video_url = "https://www.youtube.com/embed/rfscVS0vtbw"
 
+        # ---------------- SAVE COURSE IN DATABASE ----------------
         conn = get_db()
         cursor = conn.cursor()
-        
-        # ध्यान दें: आपकी SQL टेबल में 'pdf_path' कॉलम होना जरूरी है
+
         cursor.execute("""
             INSERT INTO courses (
-                title, description, instructor_id, video_url, price, category, level, thumbnail, pdf_path
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                title, description, instructor_id, video_url,
+                price, category, level, thumbnail, pdf_path
+            )
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         """, (
-            title, description, session['user_id'], video_url, price, category, level, thumbnail, pdf_path
+            title,
+            description,
+            session['user_id'],
+            video_url,
+            price,
+            category,
+            level,
+            thumbnail_path,
+            pdf_path
         ))
-        
+
         conn.commit()
         course_id = cursor.lastrowid
-        
+
         generate_ai_quiz(title, course_id)
-        
+
         cursor.close()
         conn.close()
-        
+
         return redirect(url_for("add_lesson", course_id=course_id))
-        
+
     return render_template('add_course.html')
+
+
+
+
+
+@app.route('/edit-course/<int:course_id>', methods=['GET', 'POST'])
+@login_required
+@instructor_required
+def edit_course(course_id):
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    # Existing course fetch
+    cursor.execute(
+        "SELECT * FROM courses WHERE id=%s",
+        (course_id,)
+    )
+    course = cursor.fetchone()
+
+    if not course:
+        cursor.close()
+        conn.close()
+        return "Course not found", 404
+
+    if request.method == "POST":
+
+        title = request.form.get('title')
+        description = request.form.get('description')
+        price = request.form.get('price', 0)
+        category = request.form.get('category')
+        level = request.form.get('level')
+        video_url = request.form.get('video_url')
+
+        # Keep existing thumbnail and PDF
+        thumbnail_path = course.get('thumbnail') or ""
+        pdf_path = course.get('pdf_path') or ""
+
+        # Optional new thumbnail
+        thumbnail_file = request.files.get('thumbnail_file')
+
+        if thumbnail_file and thumbnail_file.filename:
+
+            extension = thumbnail_file.filename.rsplit('.', 1)[-1].lower()
+
+            if extension not in ['jpg', 'jpeg', 'png', 'webp', 'gif']:
+                cursor.close()
+                conn.close()
+                return "Invalid thumbnail format", 400
+
+            filename = secure_filename(thumbnail_file.filename)
+            thumbnail_filename = f"{uuid.uuid4().hex}.{extension}"
+
+            thumbnail_folder = os.path.join(
+                app.root_path, 'uploads', 'thumbnails'
+            )
+            os.makedirs(thumbnail_folder, exist_ok=True)
+
+            thumbnail_file.save(
+                os.path.join(thumbnail_folder, thumbnail_filename)
+            )
+
+            thumbnail_path = "thumbnails/" + thumbnail_filename
+
+        # Optional new PDF
+        pdf_file = request.files.get('course_pdf')
+
+        if pdf_file and pdf_file.filename:
+
+            filename = secure_filename(pdf_file.filename)
+
+            if not filename.lower().endswith('.pdf'):
+                cursor.close()
+                conn.close()
+                return "Only PDF files are allowed", 400
+
+            pdf_folder = os.path.join(
+                app.root_path, 'uploads', 'pdfs'
+            )
+            os.makedirs(pdf_folder, exist_ok=True)
+
+            pdf_file.save(os.path.join(pdf_folder, filename))
+            pdf_path = "pdfs/" + filename
+
+        # Update selected course only
+        cursor.execute("""
+            UPDATE courses
+            SET title=%s,
+                description=%s,
+                price=%s,
+                category=%s,
+                level=%s,
+                video_url=%s,
+                thumbnail=%s,
+                pdf_path=%s
+            WHERE id=%s
+        """, (
+            title,
+            description,
+            price,
+            category,
+            level,
+            video_url,
+            thumbnail_path,
+            pdf_path,
+            course_id
+        ))
+
+        conn.commit()
+
+        cursor.close()
+        conn.close()
+
+        return redirect(url_for('manage_course', course_id=course_id))
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        'edit_course.html',
+        course=course
+    )
+
+
 
 
 
