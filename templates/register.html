@@ -142,6 +142,11 @@ input:-webkit-autofill:focus {
     <h2>Create Account</h2>
 
     <form method="POST" action="/register">
+        <input
+    type="hidden"
+    name="course_id"
+    value="{{ request.args.get('course_id', '') }}"
+>
         <div class="input-box">
     <input
         type="text"
@@ -175,7 +180,9 @@ input:-webkit-autofill:focus {
     </form>
 
     <div class="footer">
-        Already have an account? <a href="{{ url_for('login') }}">Login</a>
+        Already have an account? <a href="{{ url_for('login', course_id=request.args.get('course_id', '')) }}">
+    Login
+</a>
     </div>
 
 </div>

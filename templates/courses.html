@@ -35,8 +35,8 @@
             style="animation-delay: {{loop.index0 * 0.08}}s;">
 
     <div class="price-ribbon">
-        ₹3999
-    </div>
+    ₹{{ course.price }}
+</div>
             {% if course.image_url %}
             <img src="{{ course.image_url }}" alt="{{ course.title }}" class="course-thumb">
             {% else %}
@@ -202,7 +202,8 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<!-- 05/12/2026 
+ <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
 function payNow(courseId) {
@@ -226,7 +227,7 @@ function payNow(courseId) {
 }
 </script>
 
-
+-->
 <script>
 function viewCourse(courseId){
 
@@ -254,5 +255,152 @@ function viewCourse(courseId){
 
 }
 </script>
+
+
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+async function payNow(courseId) {
+
+    let razorpay;
+
+    try {
+
+        // STEP 1: Create Razorpay Order
+        const orderResponse = await fetch(
+            `/create-order/${courseId}`,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
+
+        const order = await orderResponse.json();
+
+        if (!orderResponse.ok) {
+            throw new Error(order.error || "Order creation failed");
+        }
+
+        console.log("ORDER CREATED:", order);
+
+        // STEP 2: Razorpay Checkout
+        const options = {
+
+            key: order.key,
+            amount: order.amount,
+            currency: order.currency,
+            name: "LMS Pro",
+            description: order.course_title || "Course Purchase",
+            order_id: order.order_id,
+
+            handler: async function(payment) {
+
+                console.log("PAYMENT SUCCESS RESPONSE:", payment);
+
+                // STEP 3: Verify Payment on Backend
+                try {
+
+                    const verifyResponse = await fetch(
+                        "/payment-success",
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+
+                                course_id: courseId,
+                                razorpay_payment_id:
+                                    payment.razorpay_payment_id,
+                                razorpay_order_id:
+                                    payment.razorpay_order_id,
+                                razorpay_signature:
+                                    payment.razorpay_signature
+
+                            })
+                        }
+                    );
+
+                    const result = await verifyResponse.json();
+
+                    console.log("BACKEND VERIFICATION:", result);
+
+                    // STEP 4: Activate Course
+                    if (verifyResponse.ok && result.success) {
+
+                        alert(
+                            "Payment Successful! Your course is activated."
+                        );
+
+                        window.location.href =
+                            `/course/${courseId}`;
+
+                    } else {
+
+                        alert(
+                            "Payment received, but course activation failed.\n\n" +
+                            "Payment ID: " +
+                            payment.razorpay_payment_id +
+                            "\n\nReason: " +
+                            (result.error || "Unknown error") +
+                            "\n\nPlease contact support. Do not pay again."
+                        );
+
+                    }
+
+                } catch(error) {
+
+                    console.error(
+                        "PAYMENT VERIFICATION ERROR:",
+                        error
+                    );
+
+                    alert(
+                        "Payment response received, but verification failed.\n" +
+                        "Payment ID: " +
+                        payment.razorpay_payment_id +
+                        "\nPlease contact support. Do not pay again."
+                    );
+
+                }
+
+            }
+        };
+
+        razorpay = new Razorpay(options);
+
+        // STEP 5: Handle Payment Failure
+        razorpay.on("payment.failed", function(event) {
+
+            console.error(
+                "PAYMENT FAILED:",
+                event.error
+            );
+
+            alert(
+                event.error.description ||
+                "Payment failed. Please try again."
+            );
+
+        });
+
+        // STEP 6: Open Checkout
+        razorpay.open();
+
+    } catch(error) {
+
+        console.error("RAZORPAY ERROR:", error);
+
+        alert(error.message || "Unable to process payment.");
+
+    }
+
+}
+</script>
+
+
 
 {% endblock %}

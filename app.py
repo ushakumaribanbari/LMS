@@ -61,7 +61,10 @@ def get_db_connection():
     return conn
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID")
 RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET")
-
+# TEMPORARY DEBUG CHECK
+print("RAZORPAY KEY ID:", repr(RAZORPAY_KEY_ID))
+print("SECRET LOADED:", bool(RAZORPAY_KEY_SECRET))
+print("SECRET LENGTH:", len(RAZORPAY_KEY_SECRET or ""))
 client = razorpay.Client(
     auth=(RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET)
 )
@@ -233,51 +236,206 @@ def parse_quiz_docx(file_path, lesson_id):
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 
-@app.route("/payment-success")
+# 05/12/2026
+# @app.route("/payment-success")
+# def payment_success():
+
+#     if "user_id" not in session:
+#         return redirect("/login")
+
+#     course_id = request.args.get("course_id")
+#     payment_id = request.args.get("payment_id")
+
+#     conn = get_db()
+#     cursor = conn.cursor()
+
+#     purchase_date = datetime.now()
+#     expiry_date = purchase_date + relativedelta(months=6)
+
+#     cursor.execute("""
+#         INSERT INTO purchases
+#         (
+#             user_id,
+#             email,
+#             course_id,
+#             amount,
+#             payment_id,
+#             payment_status,
+#             purchase_date,
+#             expiry_date
+#         )
+#         VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+#     """, (
+#         session["user_id"],
+#         session["email"],
+#         course_id,
+#         1.00,
+#         payment_id,
+#         "success",
+#         purchase_date,
+#         expiry_date
+#     ))
+
+#     conn.commit()
+
+#     cursor.close()
+#     conn.close()
+
+#     return redirect(f"/course/{course_id}")
+
+
+@app.route("/payment-success", methods=["POST"])
 def payment_success():
 
     if "user_id" not in session:
-        return redirect("/login")
+        return jsonify({"success": False, "error": "Please login first"}), 401
 
-    course_id = request.args.get("course_id")
-    payment_id = request.args.get("payment_id")
+    data = request.get_json(silent=True) or {}
 
-    conn = get_db()
-    cursor = conn.cursor()
+    course_id = data.get("course_id")
+    payment_id = data.get("razorpay_payment_id")
+    order_id = data.get("razorpay_order_id")
+    signature = data.get("razorpay_signature")
 
-    purchase_date = datetime.now()
-    expiry_date = purchase_date + relativedelta(months=6)
+    if not all([course_id, payment_id, order_id, signature]):
+        return jsonify({"success": False, "error": "Payment details missing"}), 400
 
-    cursor.execute("""
-        INSERT INTO purchases
-        (
-            user_id,
-            email,
+    conn = None
+    cursor = None
+
+    try:
+        client.utility.verify_payment_signature({
+            "razorpay_order_id": order_id,
+            "razorpay_payment_id": payment_id,
+            "razorpay_signature": signature
+        })
+
+        payment = client.payment.fetch(payment_id)
+        order = client.order.fetch(order_id)
+
+        if payment["status"] != "captured":
+            return jsonify({"success": False, "error": "Payment not captured"}), 400
+
+        if payment["order_id"] != order_id:
+            return jsonify({"success": False, "error": "Order mismatch"}), 400
+
+        expected_receipt = f"course-{course_id}-user-{session['user_id']}"
+
+        if order["receipt"] != expected_receipt:
+            return jsonify({"success": False, "error": "Invalid course order"}), 400
+
+        conn = get_db()
+        cursor = conn.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT id, price FROM courses WHERE id=%s",
+            (course_id,)
+        )
+        course = cursor.fetchone()
+
+        if not course:
+            return jsonify({"success": False, "error": "Course not found"}), 404
+
+        expected_amount = int(round(float(course["price"]) * 100))
+
+        if (
+            payment["amount"] != expected_amount
+            or order["amount"] != expected_amount
+            or payment["currency"] != "INR"
+        ):
+            return jsonify({"success": False, "error": "Payment amount mismatch"}), 400
+# 05/12/2026
+        # cursor.execute(
+        #     "SELECT id FROM purchases WHERE payment_id=%s",
+        #     (payment_id,)
+        # )
+
+        # if cursor.fetchone():
+        #     return jsonify({"success": True, "message": "Course already activated"})
+        
+        
+                # Check whether this payment ID already exists
+        cursor.execute("""
+            SELECT id, user_id, course_id
+            FROM purchases
+            WHERE payment_id = %s
+        """, (payment_id,))
+
+        existing_payment = cursor.fetchone()
+
+        if existing_payment:
+            if (
+                existing_payment["user_id"] == session["user_id"]
+                and existing_payment["course_id"] == int(course_id)
+            ):
+                return jsonify({
+                    "success": True,
+                    "message": "Course already activated"
+                })
+
+            return jsonify({
+                "success": False,
+                "error": "Payment already used for another account or course"
+            }), 400
+        
+        
+        
+        
+        
+
+        purchase_date = datetime.now()
+        expiry_date = purchase_date + relativedelta(months=6)
+
+        cursor.execute("""
+            INSERT INTO purchases
+            (user_id, email, course_id, amount, payment_id,
+             payment_status, purchase_date, expiry_date)
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+        """, (
+            session["user_id"],
+            session["email"],
             course_id,
-            amount,
+            course["price"],
             payment_id,
-            payment_status,
+            "success",
             purchase_date,
             expiry_date
-        )
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-    """, (
-        session["user_id"],
-        session["email"],
-        course_id,
-        1.00,
-        payment_id,
-        "success",
-        purchase_date,
-        expiry_date
-    ))
+        ))
 
-    conn.commit()
+        cursor.execute("""
+            SELECT id FROM enrollments
+            WHERE user_id=%s AND course_id=%s
+        """, (session["user_id"], course_id))
 
-    cursor.close()
-    conn.close()
+        if not cursor.fetchone():
+            cursor.execute("""
+                INSERT INTO enrollments (user_id, course_id)
+                VALUES (%s, %s)
+            """, (session["user_id"], course_id))
 
-    return redirect(f"/course/{course_id}")
+        conn.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Payment verified and course activated",
+            "course_id": course_id
+        })
+
+    except razorpay.errors.SignatureVerificationError:
+        return jsonify({"success": False, "error": "Invalid payment signature"}), 400
+
+    except Exception:
+        if conn:
+            conn.rollback()
+        app.logger.exception("Payment verification failed")
+        return jsonify({"success": False, "error": "Payment verification failed"}), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
 
 
 
@@ -377,7 +535,15 @@ def register():
         cursor.close()
         conn.close()
 
-        flash("Registration Successful. Please Login.","success")
+
+        flash("Registration Successful. Please Login.", "success")
+
+        course_id = request.form.get("course_id")
+
+        if course_id and course_id.isdigit():
+            return redirect(
+                url_for("login", course_id=course_id)
+            )
 
         return redirect(url_for("login"))
 
@@ -416,15 +582,18 @@ def login():
             session['user_name'] = user[1]
             session['email'] = user[2]      # 👈 New line
             session['role'] = user[4]
+            
+            print("LOGIN USER:", user)
+            print("SAVED SESSION ROLE:", repr(session.get("role")))
 
             print("LOGIN SUCCESS → ROLE:", session['role'])
 
             if course_id:
-                return redirect(url_for('course_detail', course_id=course_id))
+                return redirect(
+                    url_for('home', buy_course=course_id)
+                )
             else:
                 return redirect(url_for('dashboard'))
-        else:
-            return "Invalid Email or Password ❌"
 
     return render_template('login.html')    
 
@@ -462,14 +631,28 @@ def dashboard():
         """, (user_id,))
 
     else:
+# 05/12/2026
+        # cursor.execute("""
+        # SELECT c.*
+        # FROM courses c
+        # JOIN enrollments e
+        # ON c.id=e.course_id
+        # WHERE e.user_id=%s
+        # ORDER BY c.id DESC
+        # """, (user_id,))
 
         cursor.execute("""
-        SELECT c.*
-        FROM courses c
-        JOIN enrollments e
-        ON c.id=e.course_id
-        WHERE e.user_id=%s
-        ORDER BY c.id DESC
+            SELECT DISTINCT c.*
+            FROM courses c
+            JOIN enrollments e
+                ON c.id = e.course_id
+            JOIN purchases p
+                ON p.course_id = c.id
+                AND p.user_id = e.user_id
+            WHERE e.user_id = %s
+              AND p.payment_status = 'success'
+              AND p.expiry_date >= NOW()
+            ORDER BY c.id DESC
         """, (user_id,))
 
     courses = cursor.fetchall()
@@ -540,41 +723,175 @@ def courses():
     )
 
 
-# ---------------- ENROLL ----------------
-@app.route('/enroll/<int:course_id>')
-def enroll(course_id):
+# 05/12/2026
+# # ---------------- RAZORPAY ORDER CREATION 05/12/2026----------------
 
-    # 🔐 अगर login नहीं है → login page
-    if 'user_id' not in session:
-        return redirect('/login')
+# @app.route("/create-order/<int:course_id>", methods=["POST"])
+# def create_order(course_id):
 
-    # 🔐 अगर student नहीं है
-    if session.get('role') != 'student':
-        return "Only students can enroll ❌"
+#     if "user_id" not in session:
+#         return jsonify({"error": "Please login first"}), 401
 
-    user_id = session['user_id']
+#     if session.get("role") != "student":
+#         return jsonify({"error": "Only students can purchase courses"}), 403
 
-    conn = get_db()
-    cursor = conn.cursor()
+#     conn = get_db()
+#     cursor = conn.cursor(dictionary=True)
 
-    cursor.execute(
-        "SELECT * FROM enrollments WHERE student_id=%s AND course_id=%s",
-        (user_id, course_id)
-    )
+#     try:
+#         cursor.execute(
+#             "SELECT id, title, price FROM courses WHERE id=%s",
+#             (course_id,)
+#         )
 
-    if cursor.fetchone():
-        return redirect(url_for('dashboard'))
+#         course = cursor.fetchone()
 
-    cursor.execute(
-        "INSERT INTO enrollments (student_id, course_id) VALUES (%s, %s)",
-        (user_id, course_id)
-    )
-    conn.commit()
+#         if not course:
+#             return jsonify({"error": "Course not found"}), 404
 
-    cursor.close()
-    conn.close()
+#         amount = int(round(float(course["price"]) * 100))
 
-    return redirect(url_for('dashboard'))
+#         if amount <= 0:
+#             return jsonify({"error": "This course does not require payment"}), 400
+
+#         order_data = {
+#             "amount": amount,
+#             "currency": "INR",
+#             "receipt": f"course-{course_id}-user-{session['user_id']}"
+#         }
+
+#         order = client.order.create(data=order_data)
+
+#         return jsonify({
+#             "order_id": order["id"],
+#             "amount": amount,
+#             "currency": "INR",
+#             "key": RAZORPAY_KEY_ID,
+#             "course_id": course_id,
+#             "course_title": course["title"]
+#         })
+
+#     except Exception:
+#         app.logger.exception("Razorpay order creation failed")
+#         return jsonify({"error": "Unable to create payment order"}), 500
+
+#     finally:
+#         cursor.close()
+#         conn.close()
+
+
+
+# ---------------- RAZORPAY ORDER CREATION ----------------
+
+@app.route("/create-order/<int:course_id>", methods=["POST"])
+def create_order(course_id):
+    print("\n========== SESSION DEBUG ==========")
+    print("USER ID:", session.get("user_id"))
+    print("USER ROLE:", repr(session.get("role")))
+    print("===================================\n")
+
+    if "user_id" not in session:
+        return jsonify({"error": "Please login first"}), 401
+
+    if session.get("role") != "student":
+        return jsonify({"error": "Only students can purchase courses"}), 403
+
+    conn = None
+    cursor = None
+
+    try:
+        # Check Razorpay credentials
+        if not RAZORPAY_KEY_ID or not RAZORPAY_KEY_SECRET:
+            app.logger.error("Razorpay credentials are missing")
+            return jsonify({"error": "Payment configuration missing"}), 500
+
+        conn = get_db()
+        cursor = conn.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT id, title, price FROM courses WHERE id=%s",
+            (course_id,)
+        )
+
+        course = cursor.fetchone()
+
+        if not course:
+            return jsonify({"error": "Course not found"}), 404
+
+        amount = int(round(float(course["price"]) * 100))
+
+        if amount <= 0:
+            return jsonify({"error": "Invalid course amount"}), 400
+
+        order_data = {
+            "amount": amount,
+            "currency": "INR",
+            "receipt": f"course-{course_id}-user-{session['user_id']}"
+        }
+
+        order = client.order.create(data=order_data)
+
+        return jsonify({
+            "order_id": order["id"],
+            "amount": order["amount"],
+            "currency": order["currency"],
+            "key": RAZORPAY_KEY_ID,
+            "course_id": course_id,
+            "course_title": course["title"]
+        })
+
+    except Exception as e:
+        app.logger.exception("Razorpay order creation failed")
+
+        return jsonify({
+            "error": "Unable to create payment order. Check server logs."
+        }), 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if conn:
+            conn.close()
+
+
+
+# 05/12/2026
+# # ---------------- ENROLL ----------------
+# @app.route('/enroll/<int:course_id>')
+# def enroll(course_id):
+
+#     # 🔐 अगर login नहीं है → login page
+#     if 'user_id' not in session:
+#         return redirect('/login')
+
+#     # 🔐 अगर student नहीं है
+#     if session.get('role') != 'student':
+#         return "Only students can enroll ❌"
+
+#     user_id = session['user_id']
+
+#     conn = get_db()
+#     cursor = conn.cursor()
+
+#     cursor.execute(
+#         "SELECT * FROM enrollments WHERE student_id=%s AND course_id=%s",
+#         (user_id, course_id)
+#     )
+
+#     if cursor.fetchone():
+#         return redirect(url_for('dashboard'))
+
+#     cursor.execute(
+#         "INSERT INTO enrollments (student_id, course_id) VALUES (%s, %s)",
+#         (user_id, course_id)
+#     )
+#     conn.commit()
+
+#     cursor.close()
+#     conn.close()
+
+#     return redirect(url_for('dashboard'))
 
 
 
@@ -1188,6 +1505,37 @@ def course_detail(course_id):
     )
 
 
+# 05/12/2026
+# @app.route('/lesson/<int:lesson_id>')
+# def lesson_detail(lesson_id):
+
+#     if 'user_id' not in session:
+#         return redirect(url_for('login'))
+
+#     conn = get_db()
+#     cursor = conn.cursor(dictionary=True)
+
+#     cursor.execute("""
+#         SELECT *
+#         FROM lessons
+#         WHERE id=%s
+#     """, (lesson_id,))
+
+#     lesson = cursor.fetchone()
+
+#     if not lesson:
+#         cursor.close()
+#         conn.close()
+#         return "Lesson not found", 404
+
+#     cursor.close()
+#     conn.close()
+
+#     return render_template(
+#         "lesson_detail.html",
+#         lesson=lesson
+#     )
+
 
 @app.route('/lesson/<int:lesson_id>')
 def lesson_detail(lesson_id):
@@ -1211,6 +1559,27 @@ def lesson_detail(lesson_id):
         conn.close()
         return "Lesson not found", 404
 
+    # Student ke liye active purchase verify karo
+    if session.get("role") == "student":
+
+        cursor.execute("""
+            SELECT id
+            FROM purchases
+            WHERE user_id=%s
+            AND course_id=%s
+            AND payment_status='success'
+            AND expiry_date >= NOW()
+            LIMIT 1
+        """, (session["user_id"], lesson["course_id"]))
+
+        purchase = cursor.fetchone()
+
+        if not purchase:
+            cursor.close()
+            conn.close()
+            flash("Please purchase this course first.", "warning")
+            return redirect(url_for("courses"))
+
     cursor.close()
     conn.close()
 
@@ -1218,7 +1587,6 @@ def lesson_detail(lesson_id):
         "lesson_detail.html",
         lesson=lesson
     )
-
 
 
 
@@ -1535,36 +1903,15 @@ def mark_last_watched(lesson_id):
 
     return "OK"
 
+
 @app.route('/buy/<int:course_id>')
 def buy_course(course_id):
 
     if 'user_id' not in session:
-        return redirect('/login')
+        return redirect(url_for('login'))
 
-    user_id = session['user_id']
-
-    conn = get_db()
-    cursor = conn.cursor()
-
-    # already purchased check
-    cursor.execute(
-        "SELECT * FROM purchases WHERE user_id=%s AND course_id=%s",
-        (user_id, course_id)
-    )
-
-    existing = cursor.fetchone()
-
-    if not existing:
-        cursor.execute(
-            "INSERT INTO purchases (user_id, course_id) VALUES (%s,%s)",
-            (user_id, course_id)
-        )
-        conn.commit()
-
-    cursor.close()
-    conn.close()
-
-    return redirect(f'/course/{course_id}')
+    flash("Please use the Buy Course button to complete payment.", "warning")
+    return redirect(url_for('courses'))
 
 
 @app.route('/my-courses')
@@ -1578,13 +1925,26 @@ def my_courses():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
 
+# 05/12/2026
+    # cursor.execute("""
+    #     SELECT courses.*
+    #     FROM purchases
+    #     JOIN courses
+    #     ON purchases.course_id = courses.id
+    #     WHERE purchases.user_id=%s
+    # """, (user_id,))
+
+    
     cursor.execute("""
-        SELECT courses.*
-        FROM purchases
-        JOIN courses
-        ON purchases.course_id = courses.id
-        WHERE purchases.user_id=%s
+        SELECT DISTINCT c.*
+        FROM purchases p
+        JOIN courses c
+            ON p.course_id = c.id
+        WHERE p.user_id = %s
+          AND p.payment_status = 'success'
+          AND p.expiry_date >= NOW()
     """, (user_id,))
+
 
     courses = cursor.fetchall()
 
@@ -1692,6 +2052,26 @@ def quiz(lesson_id):
         course_id = lesson["course_id"]
 
         print("URL LESSON ID =", lesson_id)
+
+                # Verify active purchase for students
+        if session.get("role") == "student":
+            cursor.execute("""
+                SELECT id
+                FROM purchases
+                WHERE user_id = %s
+                  AND course_id = %s
+                  AND payment_status = 'success'
+                  AND expiry_date >= NOW()
+                LIMIT 1
+            """, (user_id, course_id))
+
+            purchase = cursor.fetchone()
+
+            if not purchase:
+                cursor.close()
+                conn.close()
+                flash("Please purchase this course first.", "warning")
+                return redirect(url_for("courses"))
 
         cursor.execute("""
         SELECT *
@@ -2608,9 +2988,11 @@ def uploaded_files(filename):
 
 
 
+
 if __name__ == "__main__":
     app.run(
-        host="0.0.0.0",
-        port=int(os.environ.get("PORT", 5000)),
-        debug=True
+        host="127.0.0.1",
+        port=5001,
+        debug=True,
+        use_reloader=False
     )

@@ -2148,19 +2148,29 @@ button:active,
 
     <form action="/" method="GET">
 
-        <input
-        type="text"
-        id="homeSearch"
-        name="search"
-        placeholder="Search for courses..."
-        style="
-        width:60%;
-        padding:15px;
-        border-radius:30px;
-        border:none;
-        margin-top:20px;
-        font-size:16px;
-        ">
+       
+<input
+    type="text"
+    id="homeSearch"
+    name="search"
+    placeholder="Search for courses..."
+    autocomplete="off"
+    style="
+        width: 100%;
+        max-width: 820px;
+        box-sizing: border-box;
+        padding: 15px;
+        border-radius: 30px;
+        border: 1px solid #00d9ff;
+        margin: 20px auto;
+        font-size: 16px;
+        text-align: center;
+        display: block;
+        background: rgba(255,255,255,0.08);
+        color: white;
+        outline: none;
+    ">
+
         <div id="homeSearchResults" class="search-results"></div>
         <br>
 
@@ -2551,7 +2561,7 @@ Get Started
 ⭐ 4.8 | 👨‍🎓 12k Students
 </p>
 
-    <p style="color:#22c55e;">₹3999</p>
+<p style="color:#22c55e;">₹{{ c.price }}</p>
     <p class="offer-timer">
 ⏳ Offer Ends In: 02:15:20
 </p>
@@ -2802,6 +2812,7 @@ document.querySelectorAll('.course-card').forEach(card => {
 
 </script>
 
+<!-- 05/12/2026
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
@@ -2838,6 +2849,92 @@ function payNow(courseId){
 
 }
 
+</script>
+-->
+
+
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+async function payNow(courseId) {
+    try {
+        const orderResponse = await fetch(`/create-order/${courseId}`, {
+            method: "POST"
+        });
+
+        const orderData = await orderResponse.json();
+
+        if (!orderResponse.ok) {
+            if (orderResponse.status === 401) {
+                window.location.href = `/login?course_id=${courseId}`;
+                return;
+            }
+            throw new Error(orderData.error || "Unable to create order");
+        }
+
+        const options = {
+            key: orderData.key,
+            amount: orderData.amount,
+            currency: orderData.currency,
+            name: "LMS PRO",
+            description: orderData.course_title,
+            order_id: orderData.order_id,
+
+            handler: async function(response) {
+                try {
+                    const verifyResponse = await fetch("/payment-success", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            course_id: courseId,
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            razorpay_order_id: response.razorpay_order_id,
+                            razorpay_signature: response.razorpay_signature
+                        })
+                    });
+
+                    const result = await verifyResponse.json();
+
+                    if (verifyResponse.ok && result.success) {
+                        alert("Payment successful! Your course is activated.");
+                        window.location.href = "/course/" + courseId;
+                    } else {
+                        alert(result.error || "Payment verification failed.");
+                    }
+
+                } catch (error) {
+                    console.error("Verification error:", error);
+                    alert("Payment verification failed. Please contact support.");
+                }
+            },
+
+            modal: {
+                ondismiss: function() {
+                    console.log("Payment window closed.");
+                }
+            },
+
+            theme: {
+                color: "#3399cc"
+            }
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", function(response) {
+            alert("Payment failed: " + response.error.description);
+        });
+
+        razorpay.open();
+
+    } catch (error) {
+        console.error("Payment error:", error);
+        alert(error.message || "Something went wrong.");
+    }
+}
 </script>
 
 <script>
