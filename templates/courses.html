@@ -1,102 +1,619 @@
+
 {% extends "base.html" %}
 
 {% block title %}Courses — LMS Pro{% endblock %}
 {% block nav_title %}Courses{% endblock %}
 
 {% block content %}
-<section class="hero page-hero-compact">
-    <div class="hero-text">
-        <p class="hero-greeting">Explore</p>
-        <h1 class="hero-title">Browse Courses</h1>
-        <p class="hero-subtitle">Find your next learning adventure, {{ user_name }}.</p>
-    </div>
-    <div class="hero-illustration">
-        <div class="hero-ring">
-            <div class="hero-ring-inner">🔍</div>
+
+<style>
+/* =====================================
+   LMS PRO - PROFESSIONAL COURSE PAGE
+===================================== */
+
+.lms-courses {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 24px;
+    color: var(--text-primary, #f8fafc);
+}
+
+.lms-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 38px 42px;
+    margin-bottom: 30px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #102c50, #124e86 60%, #0879b9);
+    border: 1px solid rgba(255,255,255,.10);
+}
+
+.lms-hero::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 8%;
+    top: -130px;
+    border: 35px solid rgba(255,255,255,.07);
+    border-radius: 50%;
+}
+
+.lms-hero-content {
+    position: relative;
+    z-index: 1;
+}
+
+.lms-eyebrow {
+    color: #8bd8ff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+}
+
+.lms-hero h1 {
+    color: #fff;
+    font-size: clamp(27px, 4vw, 38px);
+    font-weight: 800;
+    margin: 0 0 12px;
+    line-height: 1.2;
+}
+
+.lms-hero p {
+    color: #d3e7fa;
+    font-size: 15px;
+    margin: 0;
+    max-width: 550px;
+    line-height: 1.7;
+}
+
+.lms-hero-icon {
+    position: relative;
+    z-index: 1;
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 25px;
+    background: rgba(255,255,255,.13);
+    font-size: 42px;
+}
+
+.lms-catalog {
+    background: var(--card-bg, #111e30);
+    border: 1px solid var(--border-color, rgba(255,255,255,.08));
+    border-radius: 20px;
+    padding: 26px;
+}
+
+.lms-catalog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+}
+
+.lms-catalog-header h2 {
+    font-size: 23px;
+    font-weight: 800;
+    margin: 0 0 5px;
+    color: var(--text-primary, #fff);
+}
+
+.lms-catalog-header p {
+    margin: 0;
+    color: var(--text-muted, #94a3b8);
+    font-size: 13px;
+}
+
+.lms-total {
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: rgba(59,130,246,.14);
+    color: #75b9ff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.lms-toolbar {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    flex-wrap: wrap;
+}
+
+.lms-search {
+    position: relative;
+    flex: 1;
+    min-width: 220px;
+    max-width: 380px;
+}
+
+.lms-search input {
+    width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color, #334155);
+    border-radius: 11px;
+    padding: 0 15px 0 42px;
+    background: var(--input-bg, #0c192a);
+    color: var(--text-primary, white);
+    outline: none;
+    font-size: 14px;
+}
+
+.lms-search input:focus {
+    border-color: #2997e8;
+    box-shadow: 0 0 0 3px rgba(41,151,232,.12);
+}
+
+.lms-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    font-size: 17px;
+}
+
+.category-filter-container {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.category-filter-container .category-tab {
+    border: 1px solid var(--border-color, #334155);
+    border-radius: 30px;
+    background: transparent;
+    color: var(--text-secondary, #b8c4d4);
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.category-filter-container .category-tab:hover {
+    border-color: #2599ed;
+    color: #58baff;
+}
+
+.category-filter-container .category-tab.active {
+    background: #087fc5;
+    color: #fff;
+    border-color: #087fc5;
+}
+
+.course-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 5px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: rgba(255,255,255,.15);
+    font-size: 11px;
+}
+
+.lms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.lms-course-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border-color, rgba(255,255,255,.09));
+    border-radius: 17px;
+    background: var(--surface-bg, #14243a);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+}
+
+.lms-course-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(30,164,239,.6);
+    box-shadow: 0 14px 35px rgba(0,0,0,.22);
+}
+
+.lms-course-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    background: linear-gradient(135deg,#143c70,#087fc5);
+}
+
+.lms-course-placeholder {
+    width: 100%;
+    height: 180px;
+    display: grid;
+    place-items: center;
+    font-size: 52px;
+    background: linear-gradient(135deg,#173a67,#087fc5);
+}
+
+.lms-course-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 19px;
+}
+
+.lms-course-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 13px;
+}
+
+.lms-category {
+    padding: 6px 10px;
+    background: rgba(14,165,233,.13);
+    color: #54c5ff;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.lms-rating {
+    font-size: 12px;
+    color: #fbbf24;
+    white-space: nowrap;
+}
+
+.lms-course-title {
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 750;
+    color: var(--text-primary, #fff);
+    margin: 0 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.lms-course-description {
+    color: var(--text-muted, #a4b1c3);
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0 0 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 66px;
+}
+
+.lms-course-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color, rgba(255,255,255,.09));
+}
+
+.lms-price {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--text-primary, #fff);
+}
+
+.lms-course-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.lms-course-actions button {
+    flex: 1;
+    min-width: 105px;
+    min-height: 41px;
+    border-radius: 9px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.lms-buy-btn {
+    background: #087fc5;
+    border: 1px solid #087fc5;
+    color: #fff;
+}
+
+.lms-buy-btn:hover {
+    background: #0567a3;
+}
+
+.lms-details-btn {
+    background: transparent;
+    border: 1px solid var(--border-color, #475569);
+    color: var(--text-primary, #fff);
+}
+
+.lms-details-btn:hover {
+    border-color: #2599ed;
+    color: #62c3ff;
+}
+
+.lms-empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: var(--text-muted, #94a3b8);
+}
+
+.lms-empty-icon {
+    font-size: 45px;
+    margin-bottom: 15px;
+}
+
+.lms-course-card[style*="display: none"] {
+    pointer-events: none;
+}
+
+@media(max-width:1100px) {
+    .lms-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .lms-courses {
+        padding: 13px;
+    }
+
+    .lms-hero {
+        padding: 26px 22px;
+        border-radius: 16px;
+    }
+
+    .lms-hero-icon {
+        display: none;
+    }
+
+    .lms-catalog {
+        padding: 17px;
+    }
+
+    .lms-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .lms-search {
+        max-width: none;
+        width: 100%;
+    }
+
+    .lms-course-image,
+    .lms-course-placeholder {
+        height: 190px;
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    .lms-course-card,
+    .category-tab {
+        transition: none !important;
+    }
+}
+</style>
+
+
+<div class="lms-courses">
+
+    <!-- HERO -->
+    <section class="lms-hero">
+        <div class="lms-hero-content">
+            <div class="lms-eyebrow">LEARN • BUILD • GROW</div>
+            <h1>Explore Our Courses</h1>
+            <p>
+                Upgrade your skills with industry-focused courses,
+                practical learning and expert guidance.
+                Welcome, {{ user_name }}.
+            </p>
         </div>
-    </div>
-</section>
 
-<div class="section-card">
-    <div class="section-header">
-        <h3 class="section-title">All Courses</h3>
-        <span class="category-badge">{{ courses|length }} available</span>
-    </div>
+        <div class="lms-hero-icon">🎓</div>
+    </section>
 
-    <!-- Category Filter Tabs -->
-    <div class="category-filter-container" id="categoryTabs"></div>
 
-    {% if courses %}
-    <div class="courses-grid">
-        {% for course in courses %}
-        <div class="course-card"
-            data-searchable="true"
-            data-category="{{ course.category or 'General' }}"
-            style="animation-delay: {{loop.index0 * 0.08}}s;">
+    <!-- COURSE CATALOG -->
+    <section class="lms-catalog">
 
-    <div class="price-ribbon">
-    ₹{{ course.price }}
-</div>
-            {% if course.image_url %}
-            <img src="{{ course.image_url }}" alt="{{ course.title }}" class="course-thumb">
-            {% else %}
-            <div class="course-thumb-placeholder">📚</div>
-            {% endif %}
-            <div class="course-body">
-                <div class="course-meta">
-                    <span class="category-badge">{{ course.category or 'General' }}</span>
-                    {% if course.rating %}
-                    <span style="font-size:12px;color:var(--warning);">⭐ {{ course.rating }}</span>
-                    {% endif %}
-                </div>
-                <h4 class="course-title">{{ course.title }}</h4>
-                <p class="course-desc">{{ course.description or 'No description available.' }}</p>
-               <div class="course-actions">
+        <div class="lms-catalog-header">
+            <div>
+                <h2>Browse All Courses</h2>
+                <p>Find the right course for your learning journey.</p>
+            </div>
 
-    {% if role == "admin" or role == "instructor" %}
-
-        <button
-            type="button"
-            class="enroll-btn"
-            onclick="window.location.href='/course/{{ course.id }}'">
-            📖 Open Course
-        </button>
-
-    {% else %}
-
-        <button
-            type="button"
-            class="enroll-btn"
-            onclick="payNow({{ course.id }})">
-            💳 Buy Course ₹{{ course.price }}
-        </button>
-
-    {% endif %}
-
-    <button
-        type="button"
-        class="btn btn-secondary"
-        onclick="viewCourse({{ course.id }})">
-        View Details
-    </button>
-
-</div>
+            <div class="lms-total">
+                {{ courses|length }} Courses Available
             </div>
         </div>
-        {% endfor %}
-    </div>
-    {% else %}
-    <div class="empty-state">
-        <p>No courses available yet.</p>
-        {% if role == 'instructor' %}
-        <a href="/add-course" class="btn-primary" style="display:inline-block;max-width:220px;">Add Course</a>
+
+
+        <!-- SEARCH -->
+        <div class="lms-toolbar">
+            <div class="lms-search">
+                <span class="lms-search-icon">⌕</span>
+                <input
+                    type="search"
+                    id="courseSearch"
+                    placeholder="Search courses..."
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+
+
+        <!-- CATEGORY FILTER -->
+        <div class="category-filter-container" id="categoryTabs"></div>
+
+
+        {% if courses %}
+
+        <div class="lms-grid" id="coursesGrid">
+
+            {% for course in courses %}
+
+            <article
+                class="lms-course-card course-card"
+                data-searchable="true"
+                data-category="{{ course.category or 'General' }}"
+                data-title="{{ course.title|lower }}"
+            >
+
+                {% if course.image_url %}
+
+                <img
+                    src="{{ course.image_url }}"
+                    alt="{{ course.title }}"
+                    class="lms-course-image"
+                    loading="lazy"
+                >
+
+                {% else %}
+
+                <div class="lms-course-placeholder">📚</div>
+
+                {% endif %}
+
+
+                <div class="lms-course-content">
+
+                    <div class="lms-course-meta">
+
+                        <span class="lms-category">
+                            {{ course.category or 'General' }}
+                        </span>
+
+                        {% if course.rating %}
+                        <span class="lms-rating">
+                            ⭐ {{ course.rating }}
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+
+                    <h3 class="lms-course-title">
+                        {{ course.title }}
+                    </h3>
+
+
+                    <p class="lms-course-description">
+                        {{ course.description or 'Explore this course and develop practical skills through structured learning.' }}
+                    </p>
+
+
+                    <div class="lms-course-bottom">
+
+                        <span class="lms-price">
+                            ₹{{ course.price }}
+                        </span>
+
+                        <span class="lms-rating">
+                            LMS PRO
+                        </span>
+
+                    </div>
+
+
+                    <div class="lms-course-actions">
+
+                        {% if role == "admin" or role == "instructor" %}
+
+                        <button
+                            type="button"
+                            class="lms-buy-btn"
+                            onclick="window.location.href='/course/{{ course.id }}'">
+                            📖 Open Course
+                        </button>
+
+                        {% else %}
+
+                        <button
+                            type="button"
+                            class="lms-buy-btn"
+                            onclick="payNow({{ course.id }})">
+                            Enroll Now →
+                        </button>
+
+                        {% endif %}
+
+
+                        <button
+                            type="button"
+                            class="lms-details-btn"
+                            onclick="viewCourse({{ course.id }})">
+                            View Details
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% else %}
+
+        <div class="lms-empty">
+
+            <div class="lms-empty-icon">📚</div>
+
+            <h3>No Courses Available</h3>
+
+            <p>New courses will be available soon.</p>
+
+            {% if role == 'instructor' %}
+            <a href="/add-course" class="btn-primary">
+                Add Course
+            </a>
+            {% endif %}
+
+        </div>
+
         {% endif %}
-    </div>
-    {% endif %}
+
+    </section>
+
 </div>
 
+
+<!-- =====================================
+     CATEGORY FILTER + SEARCH
+===================================== -->
+
 <script>
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", function() {
+
     const predefinedCategories = [
         "All Courses",
         "AI",
@@ -108,20 +625,9 @@ document.addEventListener("DOMContentLoaded", () => {
         "Cloud Computing"
     ];
 
-    const courseCards = document.querySelectorAll(".course-card");
+    const courseCards = document.querySelectorAll(".lms-course-card");
     const tabsContainer = document.getElementById("categoryTabs");
-
-    // Initialize counts with 0
-    const categoryCounts = { "All Courses": courseCards.length };
-    predefinedCategories.slice(1).forEach(c => categoryCounts[c] = 0);
-
-    // Calculate counts
-    courseCards.forEach(card => {
-    let cat = card.getAttribute("data-category");
-
-    if (!cat) return;
-
-    cat = cat.toLowerCase().trim();
+    const searchInput = document.getElementById("courseSearch");
 
     const categoryMap = {
         "ai": "AI",
@@ -134,116 +640,121 @@ document.addEventListener("DOMContentLoaded", () => {
         "cloud": "Cloud Computing"
     };
 
-    cat = categoryMap[cat] || cat;
-
-    if (categoryCounts[cat] !== undefined) {
-        categoryCounts[cat]++;
+    function normalizeCategory(value) {
+        value = (value || "General").toLowerCase().trim();
+        return categoryMap[value] || value;
     }
-});
 
-    // Create tabs
-    predefinedCategories.forEach((cat, index) => {
+    const categoryCounts = {
+        "All Courses": courseCards.length
+    };
+
+    predefinedCategories.slice(1).forEach(category => {
+        categoryCounts[category] = 0;
+    });
+
+    courseCards.forEach(card => {
+        const category = normalizeCategory(card.dataset.category);
+
+        if (categoryCounts[category] !== undefined) {
+            categoryCounts[category]++;
+        }
+    });
+
+    let activeCategory = "All Courses";
+
+    function filterCourses() {
+
+        const searchTerm = searchInput.value.toLowerCase().trim();
+
+        courseCards.forEach(card => {
+
+            const category = normalizeCategory(card.dataset.category);
+            const title = card.dataset.title || "";
+            const description = card.querySelector(".lms-course-description")
+                ?.textContent.toLowerCase() || "";
+
+            const categoryMatch =
+                activeCategory === "All Courses" ||
+                category === activeCategory;
+
+            const searchMatch =
+                title.includes(searchTerm) ||
+                description.includes(searchTerm) ||
+                category.toLowerCase().includes(searchTerm);
+
+            card.style.display =
+                categoryMatch && searchMatch ? "" : "none";
+
+        });
+
+    }
+
+    predefinedCategories.forEach((category, index) => {
+
         const tab = document.createElement("button");
-        tab.className = "category-tab" + (index === 0 ? " active" : "");
-        tab.dataset.filter = cat;
-        tab.innerHTML = `${cat} <span class="course-count">${categoryCounts[cat] !== undefined ? categoryCounts[cat] : 0}</span>`;
-        
-        tab.addEventListener("click", () => {
-            // Update active state
-            document.querySelectorAll(".category-tab").forEach(t => t.classList.remove("active"));
+
+        tab.type = "button";
+
+        tab.className =
+            "category-tab" + (index === 0 ? " active" : "");
+
+        tab.dataset.filter = category;
+
+        tab.innerHTML = `
+            ${category}
+            <span class="course-count">
+                ${categoryCounts[category] || 0}
+            </span>
+        `;
+
+        tab.addEventListener("click", function() {
+
+            activeCategory = category;
+
+            document.querySelectorAll("#categoryTabs .category-tab")
+                .forEach(button => button.classList.remove("active"));
+
             tab.classList.add("active");
 
-            // Filter cards
-            courseCards.forEach(card => {
+            filterCourses();
 
-    let cardCat = card.getAttribute("data-category");
-
-    if (cardCat) {
-        cardCat = cardCat.toLowerCase().trim();
-
-        const categoryMap = {
-            "ai": "AI",
-            "python": "Python",
-            "java": "Java",
-            "data": "Data Science",
-            "datascience": "Data Science",
-            "web": "Web Development",
-            "cyber": "Cyber Security",
-            "cloud": "Cloud Computing"
-        };
-
-        cardCat = categoryMap[cardCat] || cardCat;
-    }
-
-    if (cat === "All Courses" || cardCat === cat) {
-
-        card.style.display = "";
-
-        setTimeout(() => {
-            card.style.opacity = "1";
-            card.style.transform = "scale(1)";
-        }, 10);
-
-    } else {
-
-        card.style.opacity = "0";
-        card.style.transform = "scale(0.95)";
-
-        setTimeout(() => {
-            card.style.display = "none";
-        }, 300);
-
-    }
-});
         });
 
         tabsContainer.appendChild(tab);
+
     });
+
+    searchInput.addEventListener("input", filterCourses);
+
 });
 </script>
 
-<!-- 05/12/2026 
- <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<!-- =====================================
+     COURSE DETAILS - EXISTING FUNCTION
+===================================== -->
 
 <script>
-function payNow(courseId) {
-
-    var options = {
-        key: "rzp_live_SSgm493FHbxcNw",
-        amount: 399900,
-        currency: "INR",
-        name: "LMS PRO",
-        description: "Course Purchase",
-
-        handler: function (response) {
-            window.location.href =
-                "/payment-success?course_id=" + courseId +
-                "&payment_id=" + response.razorpay_payment_id;
-        }
-    };
-
-    var rzp = new Razorpay(options);
-    rzp.open();
-}
-</script>
-
--->
-<script>
-function viewCourse(courseId){
+function viewCourse(courseId) {
 
     fetch("/check-purchase/" + courseId)
+
     .then(res => res.json())
+
     .then(data => {
 
-        if(data.purchased){
+        if (data.purchased) {
 
-            window.location.href="/course/" + courseId;
+            window.location.href = "/course/" + courseId;
 
-        }else{
+        } else {
 
-            if(confirm(
-                "Please purchase this course first.\n\nYou need to purchase this course before you can access its content.\n\nWould you like to continue to the payment page?"
-            )){
+            if (confirm(
+                "Please purchase this course first.\n\n" +
+                "You need to purchase this course before accessing its content.\n\n" +
+                "Would you like to continue to the payment page?"
+            )) {
 
                 payNow(courseId);
 
@@ -251,13 +762,20 @@ function viewCourse(courseId){
 
         }
 
+    })
+
+    .catch(error => {
+        console.error("Purchase check error:", error);
+        alert("Unable to check course access. Please try again.");
     });
 
 }
 </script>
 
 
-
+<!-- =====================================
+     RAZORPAY CHECKOUT
+===================================== -->
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
@@ -268,7 +786,7 @@ async function payNow(courseId) {
 
     try {
 
-        // STEP 1: Create Razorpay Order
+        // STEP 1: CREATE ORDER
         const orderResponse = await fetch(
             `/create-order/${courseId}`,
             {
@@ -285,7 +803,8 @@ async function payNow(courseId) {
 
         console.log("ORDER CREATED:", order);
 
-        // STEP 2: Razorpay Checkout
+
+        // STEP 2: RAZORPAY CHECKOUT
         const options = {
 
             key: order.key,
@@ -299,7 +818,7 @@ async function payNow(courseId) {
 
                 console.log("PAYMENT SUCCESS RESPONSE:", payment);
 
-                // STEP 3: Verify Payment on Backend
+                // STEP 3: VERIFY PAYMENT
                 try {
 
                     const verifyResponse = await fetch(
@@ -313,10 +832,13 @@ async function payNow(courseId) {
                             body: JSON.stringify({
 
                                 course_id: courseId,
+
                                 razorpay_payment_id:
                                     payment.razorpay_payment_id,
+
                                 razorpay_order_id:
                                     payment.razorpay_order_id,
+
                                 razorpay_signature:
                                     payment.razorpay_signature
 
@@ -328,15 +850,15 @@ async function payNow(courseId) {
 
                     console.log("BACKEND VERIFICATION:", result);
 
-                    // STEP 4: Activate Course
+
+                    // STEP 4: ACTIVATE COURSE
                     if (verifyResponse.ok && result.success) {
 
                         alert(
                             "Payment Successful! Your course is activated."
                         );
 
-                        window.location.href =
-                            `/course/${courseId}`;
+                        window.location.href = `/course/${courseId}`;
 
                     } else {
 
@@ -353,10 +875,7 @@ async function payNow(courseId) {
 
                 } catch(error) {
 
-                    console.error(
-                        "PAYMENT VERIFICATION ERROR:",
-                        error
-                    );
+                    console.error("PAYMENT VERIFICATION ERROR:", error);
 
                     alert(
                         "Payment response received, but verification failed.\n" +
@@ -368,17 +887,17 @@ async function payNow(courseId) {
                 }
 
             }
+
         };
+
 
         razorpay = new Razorpay(options);
 
-        // STEP 5: Handle Payment Failure
+
+        // STEP 5: PAYMENT FAILURE
         razorpay.on("payment.failed", function(event) {
 
-            console.error(
-                "PAYMENT FAILED:",
-                event.error
-            );
+            console.error("PAYMENT FAILED:", event.error);
 
             alert(
                 event.error.description ||
@@ -387,8 +906,10 @@ async function payNow(courseId) {
 
         });
 
-        // STEP 6: Open Checkout
+
+        // STEP 6: OPEN CHECKOUT
         razorpay.open();
+
 
     } catch(error) {
 
@@ -400,7 +921,5 @@ async function payNow(courseId) {
 
 }
 </script>
-
-
 
 {% endblock %}
