@@ -1,0 +1,520 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ course.title }} | AICORESYSTEM</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+:root {
+    --bg: #061426;
+    --card: #10243d;
+    --card-light: #172e49;
+    --blue: #0878db;
+    --cyan: #00c6ff;
+    --text: #f1f5f9;
+    --muted: #a9bdd2;
+    --green: #42e69b;
+    --border: rgba(0,198,255,.22);
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+}
+
+.navbar {
+    background: #101c35;
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+
+.logo {
+    font-size: 21px;
+    font-weight: bold;
+    color: white;
+}
+
+.navbar a {
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.navbar a:hover {
+    color: var(--cyan);
+}
+
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 35px auto;
+}
+
+.hero {
+    background: linear-gradient(120deg, #10264c, #075da9, #0878db);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 35px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 35px;
+    align-items: center;
+    box-shadow: 0 12px 35px #0005;
+}
+
+.hero h1 {
+    font-size: 36px;
+    line-height: 1.3;
+    margin-bottom: 18px;
+}
+
+.hero-description {
+    color: #d4e5f6;
+    margin-bottom: 20px;
+    white-space: pre-line;
+}
+
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    color: #e1efff;
+    margin: 15px 0;
+}
+
+.price {
+    color: var(--green);
+    font-size: 30px;
+    font-weight: bold;
+    margin: 18px 0;
+}
+
+.hero-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 15px;
+    border: 1px solid var(--border);
+    background: var(--card);
+}
+
+.btn {
+    display: inline-block;
+    padding: 13px 24px;
+    border: none;
+    border-radius: 9px;
+    background: linear-gradient(90deg, #0878db, #00c6ff);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+    transition: .25s;
+}
+
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 20px #00aaff55;
+}
+
+.section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-top: 24px;
+    box-shadow: 0 8px 25px #0003;
+}
+
+.section h2 {
+    color: var(--cyan);
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.info {
+    color: #d5e2f0;
+    white-space: pre-line;
+    line-height: 1.9;
+}
+
+.info-list {
+    padding-left: 22px;
+    color: #d5e2f0;
+}
+
+.info-list li {
+    margin: 9px 0;
+}
+
+.includes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.include-item {
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    padding: 16px;
+    border-radius: 10px;
+    color: #e1efff;
+}
+
+.lesson {
+    background: var(--card-light);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 13px 0;
+    overflow: hidden;
+}
+
+.lesson summary {
+    cursor: pointer;
+    padding: 17px;
+    font-weight: bold;
+    color: white;
+}
+
+.lesson summary:hover {
+    color: var(--cyan);
+}
+
+.lesson-content {
+    padding: 0 18px 18px;
+    color: var(--muted);
+}
+
+.lesson-content p {
+    white-space: pre-line;
+}
+
+.lesson-number {
+    color: var(--cyan);
+    margin-right: 8px;
+}
+
+.empty {
+    color: var(--muted);
+    font-style: italic;
+}
+
+.bottom-cta {
+    text-align: center;
+    background: linear-gradient(120deg, #10264c, #075da9);
+}
+
+.bottom-cta p {
+    color: #d4e5f6;
+    margin: 12px 0 20px;
+}
+
+@media(max-width: 750px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 23px;
+    }
+
+    .hero h1 {
+        font-size: 27px;
+    }
+
+    .hero-image {
+        height: 220px;
+    }
+
+    .container {
+        width: 94%;
+    }
+
+    .section {
+        padding: 21px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="logo">AICORESYSTEM</div>
+    <a href="/">Home</a>
+</nav>
+
+<main class="container">
+
+<!-- COURSE HERO -->
+<section class="hero">
+
+    <div>
+        <h1>{{ course.title }}</h1>
+
+        <div class="hero-description">
+            {{ course.description or 'Course information coming soon.' }}
+        </div>
+
+        <div class="meta">
+            <span>📚 Level: {{ course.level or 'Not specified' }}</span>
+            <span>⏱ Duration: {{ course.duration or 'Not specified' }}</span>
+        </div>
+
+        <div class="price">₹{{ course.price }}</div>
+
+        {% if purchased %}
+            <a class="btn" href="{{ url_for('course_detail', course_id=course.id) }}">
+                Continue Learning →
+            </a>
+        {% else %}
+            <button class="btn" type="button" onclick="payNow({{ course.id }})">
+                Purchase Now
+            </button>
+        {% endif %}
+    </div>
+
+    <div>
+        {% if course.thumbnail %}
+            <img
+                class="hero-image"
+                src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
+                alt="{{ course.title }}"
+            >
+        {% else %}
+            <div class="hero-image"
+                 style="display:flex;align-items:center;justify-content:center;">
+                📚 {{ course.title }}
+            </div>
+        {% endif %}
+    </div>
+
+</section>
+
+<!-- ABOUT -->
+<section class="section">
+    <h2>📘 About This Course</h2>
+    <div class="info">
+        {{ course.description or 'Information not added yet.' }}
+    </div>
+</section>
+
+<!-- LEARNING OUTCOMES -->
+{% if course.learning_outcomes %}
+<section class="section">
+    <h2>🎯 What You Will Learn</h2>
+    <div class="info">{{ course.learning_outcomes }}</div>
+</section>
+{% endif %}
+
+<!-- PREREQUISITES -->
+{% if course.prerequisites %}
+<section class="section">
+    <h2>📋 Prerequisites</h2>
+    <div class="info">{{ course.prerequisites }}</div>
+</section>
+{% endif %}
+
+<!-- TOOLS -->
+{% if course.tools_required %}
+<section class="section">
+    <h2>🛠 Tools & Software Required</h2>
+    <div class="info">{{ course.tools_required }}</div>
+</section>
+{% endif %}
+
+<!-- TARGET AUDIENCE -->
+{% if course.target_audience %}
+<section class="section">
+    <h2>👨‍🎓 Who Should Join?</h2>
+    <div class="info">{{ course.target_audience }}</div>
+</section>
+{% endif %}
+
+<!-- CAREER OUTCOMES -->
+{% if course.career_outcomes %}
+<section class="section">
+    <h2>🚀 Career Outcomes</h2>
+    <div class="info">{{ course.career_outcomes }}</div>
+</section>
+{% endif %}
+
+<!-- COURSE INCLUDES -->
+{% set has_lesson_pdf = lessons|selectattr('pdf_file')|list %}
+{% set has_lesson_ppt = lessons|selectattr('ppt_file')|list %}
+{% set has_lesson_quiz = lessons|selectattr('quiz_docx')|list %}
+{% set has_lesson_video = lessons|selectattr('youtube_url')|list %}
+
+{% if lessons or course.pdf_path %}
+<section class="section">
+    <h2>📦 Course Includes</h2>
+
+    <div class="includes-grid">
+
+        {% if lessons %}
+        <div class="include-item">
+            📚 {{ lessons|length }} Course Lessons
+        </div>
+        {% endif %}
+
+        {% if course.pdf_path %}
+        <div class="include-item">
+            📄 Course PDF Material
+        </div>
+        {% endif %}
+
+        {% if has_lesson_pdf %}
+        <div class="include-item">
+            📑 Lesson PDF Materials
+        </div>
+        {% endif %}
+
+        {% if has_lesson_ppt %}
+        <div class="include-item">
+            📊 Lesson Presentations
+        </div>
+        {% endif %}
+
+        {% if has_lesson_quiz %}
+        <div class="include-item">
+            📝 Lesson Quiz Material
+        </div>
+        {% endif %}
+
+        {% if has_lesson_video %}
+        <div class="include-item">
+            🎬 Video Lesson Links
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+{% endif %}
+
+<!-- CURRICULUM -->
+<section class="section">
+    <h2>📖 Course Curriculum</h2>
+
+    {% if lessons %}
+        {% for lesson in lessons %}
+        <details class="lesson">
+            <summary>
+                <span class="lesson-number">
+                    Lesson {{ loop.index }}:
+                </span>
+                {{ lesson.title }}
+            </summary>
+
+            <div class="lesson-content">
+                {% if lesson.description %}
+                    <p>{{ lesson.description }}</p>
+                {% else %}
+                    <p>Lesson description not added yet.</p>
+                {% endif %}
+            </div>
+        </details>
+        {% endfor %}
+    {% else %}
+        <p class="empty">Course curriculum will be updated soon.</p>
+    {% endif %}
+</section>
+
+<!-- BOTTOM PURCHASE -->
+<section class="section bottom-cta">
+    <h2>Ready to Start Learning?</h2>
+    <p>{{ course.title }} – Start your learning journey today.</p>
+
+    <div class="price">₹{{ course.price }}</div>
+
+    {% if purchased %}
+        <a class="btn" href="{{ url_for('course_detail', course_id=course.id) }}">
+            Continue Learning →
+        </a>
+    {% else %}
+        <button class="btn" type="button" onclick="payNow({{ course.id }})">
+            Purchase Now - ₹{{ course.price }}
+        </button>
+    {% endif %}
+</section>
+
+</main>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+async function payNow(courseId) {
+    try {
+        const response = await fetch(`/create-order/${courseId}`, {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            if (response.status === 401) {
+                window.location.href = `/login?course_id=${courseId}`;
+                return;
+            }
+
+            throw new Error(data.error || "Unable to create order");
+        }
+
+        const options = {
+            key: data.key,
+            amount: data.amount,
+            currency: data.currency,
+            name: "AICORESYSTEM",
+            description: data.course_title,
+            order_id: data.order_id,
+
+            handler: async function(payment) {
+                const verify = await fetch("/payment-success", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        razorpay_payment_id: payment.razorpay_payment_id,
+                        razorpay_order_id: payment.razorpay_order_id,
+                        razorpay_signature: payment.razorpay_signature
+                    })
+                });
+
+                const result = await verify.json();
+
+                if (verify.ok && result.success) {
+                    alert("Payment successful! Course activated.");
+                    window.location.href = `/course/${courseId}`;
+                } else {
+                    alert(result.error || "Payment verification failed.");
+                }
+            },
+
+            theme: {
+                color: "#0878db"
+            }
+        };
+
+        const razorpay = new Razorpay(options);
+        razorpay.open();
+
+    } catch(error) {
+        alert(error.message || "Something went wrong.");
+    }
+}
+</script>
+
+</body>
+</html>

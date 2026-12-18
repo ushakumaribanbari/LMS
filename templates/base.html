@@ -24,6 +24,14 @@
         <li><a href="/courses" class="{% if active_page == 'browse' %}active{% endif %}">🔍 Browse Courses</a></li>
         <li><a href="/assignments" class="{% if active_page == 'assignments' %}active{% endif %}">📝 Assignments</a></li>
         <li><a href="/quiz-results" class="{% if active_page == 'quiz-results' %}active{% endif %}">🏆 Quiz Results</a></li>
+        {% if role == 'admin' %}
+<li>
+    <a href="{{ url_for('admin_homepage') }}"
+       class="{% if active_page == 'admin-homepage' %}active{% endif %}">
+        🏠 Homepage Management
+    </a>
+</li>
+{% endif %}
         {% if role == 'instructor' %}
 
 <li>

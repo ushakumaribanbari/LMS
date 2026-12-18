@@ -1,0 +1,137 @@
+
+{% extends "base.html" %}
+
+{% block title %}Homepage Management{% endblock %}
+{% block nav_title %}Homepage Management{% endblock %}
+
+{% block content %}
+
+<div class="section-card">
+    <h2 class="section-title">🏠 Homepage Management</h2>
+    <p>Manage your website homepage features.</p>
+</div>
+
+<div class="section-card">
+
+    <h3 class="section-title">
+        {% if edit_section %}
+            ✏ Edit Homepage Feature
+        {% else %}
+            ➕ Add New Feature
+        {% endif %}
+    </h3>
+
+    <form method="POST" action="{{ url_for('admin_homepage') }}">
+
+        <label>Section Key</label>
+        <input type="text"
+               name="section_key"
+               value="{{ edit_section.section_key if edit_section else '' }}"
+               placeholder="Example: feature_cyber"
+               required
+               {% if edit_section %}readonly{% endif %}
+               style="width:100%;padding:12px;margin:10px 0 18px;">
+
+        <label>Feature Title</label>
+        <input type="text"
+               name="title"
+               value="{{ edit_section.title if edit_section else '' }}"
+               placeholder="Example: Expert Instructors"
+               required
+               style="width:100%;padding:12px;margin:10px 0 18px;">
+
+        <label>Feature Description</label>
+        <textarea name="subtitle"
+                  placeholder="Enter feature description"
+                  style="width:100%;padding:12px;margin:10px 0 18px;">{{ edit_section.subtitle if edit_section and edit_section.subtitle else '' }}</textarea>
+
+        <label>Button Text</label>
+        <input type="text"
+               name="button_text"
+               value="{{ edit_section.button_text if edit_section else '' }}"
+               placeholder="Learn More"
+               style="width:100%;padding:12px;margin:10px 0 18px;">
+
+        <label>Button Link</label>
+        <input type="text"
+               name="button_link"
+               value="{{ edit_section.button_link if edit_section else '' }}"
+               placeholder="/courses"
+               style="width:100%;padding:12px;margin:10px 0 18px;">
+
+        <button type="submit" class="btn btn-primary">
+            {% if edit_section %}
+                💾 Update Feature
+            {% else %}
+                ➕ Save Feature
+            {% endif %}
+        </button>
+
+        {% if edit_section %}
+            <a href="{{ url_for('admin_homepage') }}"
+               class="btn btn-warning">
+                Cancel Edit
+            </a>
+        {% endif %}
+
+    </form>
+
+</div>
+
+<div class="section-card">
+
+    <h3 class="section-title">📋 Existing Homepage Features</h3>
+
+    {% if sections %}
+
+        {% for section in sections %}
+
+        <div style="border:1px solid #334155;padding:20px;border-radius:12px;margin-bottom:18px;">
+
+            <h3>{{ section.title }}</h3>
+
+            <p>{{ section.subtitle or 'No description' }}</p>
+
+            <p><strong>Section Key:</strong> {{ section.section_key }}</p>
+
+            <p>
+                <strong>Status:</strong>
+                {% if section.is_active %}
+                    <span style="color:#22c55e;">Active</span>
+                {% else %}
+                    <span style="color:#ef4444;">Inactive</span>
+                {% endif %}
+            </p>
+
+            <a href="{{ url_for('admin_homepage') }}?edit={{ section.id }}"
+               class="btn btn-warning">
+                ✏ Edit
+            </a>
+
+            <form method="POST"
+                  action="{{ url_for('toggle_homepage_section', section_id=section.id) }}"
+                  style="display:inline;">
+
+                <button type="submit" class="btn btn-primary">
+                    {% if section.is_active %}
+                        Deactivate
+                    {% else %}
+                        Activate
+                    {% endif %}
+                </button>
+
+            </form>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No homepage features added yet.</p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

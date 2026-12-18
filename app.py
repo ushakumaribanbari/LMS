@@ -439,6 +439,7 @@ def payment_success():
 
 
 
+
 @app.route('/')
 def home():
 
@@ -457,13 +458,14 @@ def home():
     cursor.execute(query, tuple(params))
     courses = cursor.fetchall()
 
-    cursor.execute("SELECT * FROM courses ORDER BY id DESC LIMIT 8")
+    cursor.execute(
+        "SELECT * FROM courses ORDER BY id DESC LIMIT 8"
+    )
     new_courses = cursor.fetchall()
 
     purchased_courses = []
 
     if 'user_id' in session:
-
         cursor.execute("""
             SELECT course_id
             FROM purchases
@@ -476,6 +478,18 @@ def home():
             row['course_id'] for row in cursor.fetchall()
         ]
 
+    # Fetch active homepage sections
+    cursor.execute("""
+        SELECT *
+        FROM homepage_settings
+        WHERE is_active = 1
+    """)
+
+    homepage_settings = {
+        row['section_key']: row
+        for row in cursor.fetchall()
+    }
+
     cursor.close()
     conn.close()
 
@@ -483,9 +497,10 @@ def home():
         "home.html",
         courses=courses,
         new_courses=new_courses,
-        purchased_courses=purchased_courses
+        purchased_courses=purchased_courses,
+        homepage_settings=homepage_settings
     )
-    
+
     
     
 
@@ -551,12 +566,15 @@ def register():
 
 
 
+
 # ---------------- LOGIN ----------------
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+
     course_id = request.args.get("course_id")
-    
+
     if request.method == 'POST':
+
         course_id = request.form.get("course_id")
         email = request.form['email'].strip()
         password = request.form['password'].strip()
@@ -564,7 +582,11 @@ def login():
         conn = get_db()
         cursor = conn.cursor()
 
-        cursor.execute("SELECT * FROM users WHERE email=%s", (email,))
+        cursor.execute(
+            "SELECT * FROM users WHERE email=%s",
+            (email,)
+        )
+
         user = cursor.fetchone()
 
         cursor.close()
@@ -577,32 +599,31 @@ def login():
 
         if user and check_password_hash(user[3], password):
 
-            # ✅ FIXED (only this)
+            # Save user session
             session['user_id'] = user[0]
             session['user_name'] = user[1]
-            session['email'] = user[2]      # 👈 New line
+            session['email'] = user[2]
             session['role'] = user[4]
-            
+
             print("LOGIN USER:", user)
             print("SAVED SESSION ROLE:", repr(session.get("role")))
-
             print("LOGIN SUCCESS → ROLE:", session['role'])
 
-            if course_id:
-                return redirect(
-                    url_for('home', buy_course=course_id)
-                )
-            else:
-                return redirect(url_for('dashboard'))
+            # Redirect to Dashboard after successful login
+            return redirect(url_for('dashboard'))
 
-    return render_template('login.html')    
+        else:
+            flash("Invalid email or password.", "danger")
 
+    return render_template('login.html')
 
 
 
 
+# ---------------- DASHBOARD ----------------
 @app.route('/dashboard')
 def dashboard():
+
     if 'user_id' not in session:
         return redirect(url_for('login'))
 
@@ -612,65 +633,61 @@ def dashboard():
     conn = get_db()
     cursor = conn.cursor(dictionary=True)
 
-    # User ke courses nikaalo
-    if role == "admin":
+    purchased_course_ids = []
 
+    if role == "admin":
         cursor.execute("""
-        SELECT *
-        FROM courses
-        ORDER BY id DESC
+            SELECT *
+            FROM courses
+            ORDER BY id DESC
         """)
+        courses = cursor.fetchall()
 
     elif role == "instructor":
-
         cursor.execute("""
-        SELECT *
-        FROM courses
-        WHERE instructor_id=%s
-        ORDER BY id DESC
+            SELECT *
+            FROM courses
+            WHERE instructor_id = %s
+            ORDER BY id DESC
         """, (user_id,))
+        courses = cursor.fetchall()
 
     else:
-# 05/12/2026
-        # cursor.execute("""
-        # SELECT c.*
-        # FROM courses c
-        # JOIN enrollments e
-        # ON c.id=e.course_id
-        # WHERE e.user_id=%s
-        # ORDER BY c.id DESC
-        # """, (user_id,))
-
+        # All available courses for students
         cursor.execute("""
-            SELECT DISTINCT c.*
-            FROM courses c
-            JOIN enrollments e
-                ON c.id = e.course_id
-            JOIN purchases p
-                ON p.course_id = c.id
-                AND p.user_id = e.user_id
-            WHERE e.user_id = %s
-              AND p.payment_status = 'success'
-              AND p.expiry_date >= NOW()
-            ORDER BY c.id DESC
+            SELECT *
+            FROM courses
+            ORDER BY id DESC
+        """)
+        courses = cursor.fetchall()
+
+        # Get only active and successfully purchased courses
+        cursor.execute("""
+            SELECT DISTINCT course_id
+            FROM purchases
+            WHERE user_id = %s
+              AND payment_status = 'success'
+              AND expiry_date >= NOW()
         """, (user_id,))
 
-    courses = cursor.fetchall()
+        purchased_rows = cursor.fetchall()
 
-    progress_percent = 0
+        purchased_course_ids = [
+            row['course_id'] for row in purchased_rows
+        ]
 
     cursor.close()
     conn.close()
 
-    print("CURRENT ROLE =", role)
-
     return render_template(
         'dashboard.html',
         courses=courses,
-        progress_percent=progress_percent,
+        purchased_course_ids=purchased_course_ids,
+        progress_percent=0,
         user_name=session.get('user_name'),
         role=role
     )
+
 
 # ---------------- ALL COURSES ----------------
 
@@ -897,6 +914,7 @@ def create_order(course_id):
 
 
 
+
 # ---------------- ADD COURSE ----------------
 @app.route('/add-course', methods=['GET', 'POST'])
 @login_required
@@ -911,6 +929,14 @@ def add_course():
         price = request.form.get('price', 0)
         category = request.form.get('category')
         level = request.form.get('level')
+
+        # ---------------- ADDITIONAL COURSE INFORMATION ----------------
+        duration = request.form.get('duration')
+        learning_outcomes = request.form.get('learning_outcomes')
+        prerequisites = request.form.get('prerequisites')
+        tools_required = request.form.get('tools_required')
+        target_audience = request.form.get('target_audience')
+        career_outcomes = request.form.get('career_outcomes')
 
         # ---------------- THUMBNAIL UPLOAD ----------------
         thumbnail_file = request.files.get('thumbnail_file')
@@ -984,10 +1010,27 @@ def add_course():
 
         cursor.execute("""
             INSERT INTO courses (
-                title, description, instructor_id, video_url,
-                price, category, level, thumbnail, pdf_path
+                title,
+                description,
+                instructor_id,
+                video_url,
+                price,
+                category,
+                level,
+                thumbnail,
+                pdf_path,
+                duration,
+                learning_outcomes,
+                prerequisites,
+                tools_required,
+                target_audience,
+                career_outcomes
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            VALUES (
+                %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s,
+                %s, %s, %s, %s, %s
+            )
         """, (
             title,
             description,
@@ -997,12 +1040,19 @@ def add_course():
             category,
             level,
             thumbnail_path,
-            pdf_path
+            pdf_path,
+            duration,
+            learning_outcomes,
+            prerequisites,
+            tools_required,
+            target_audience,
+            career_outcomes
         ))
 
         conn.commit()
         course_id = cursor.lastrowid
 
+        # Generate AI Quiz
         generate_ai_quiz(title, course_id)
 
         cursor.close()
@@ -1011,6 +1061,8 @@ def add_course():
         return redirect(url_for("add_lesson", course_id=course_id))
 
     return render_template('add_course.html')
+
+
 
 
 
@@ -1045,6 +1097,14 @@ def edit_course(course_id):
         level = request.form.get('level')
         video_url = request.form.get('video_url')
 
+        # New course information
+        duration = request.form.get('duration')
+        learning_outcomes = request.form.get('learning_outcomes')
+        prerequisites = request.form.get('prerequisites')
+        tools_required = request.form.get('tools_required')
+        target_audience = request.form.get('target_audience')
+        career_outcomes = request.form.get('career_outcomes')
+
         # Keep existing thumbnail and PDF
         thumbnail_path = course.get('thumbnail') or ""
         pdf_path = course.get('pdf_path') or ""
@@ -1061,7 +1121,6 @@ def edit_course(course_id):
                 conn.close()
                 return "Invalid thumbnail format", 400
 
-            filename = secure_filename(thumbnail_file.filename)
             thumbnail_filename = f"{uuid.uuid4().hex}.{extension}"
 
             thumbnail_folder = os.path.join(
@@ -1105,7 +1164,13 @@ def edit_course(course_id):
                 level=%s,
                 video_url=%s,
                 thumbnail=%s,
-                pdf_path=%s
+                pdf_path=%s,
+                duration=%s,
+                learning_outcomes=%s,
+                prerequisites=%s,
+                tools_required=%s,
+                target_audience=%s,
+                career_outcomes=%s
             WHERE id=%s
         """, (
             title,
@@ -1116,6 +1181,12 @@ def edit_course(course_id):
             video_url,
             thumbnail_path,
             pdf_path,
+            duration,
+            learning_outcomes,
+            prerequisites,
+            tools_required,
+            target_audience,
+            career_outcomes,
             course_id
         ))
 
@@ -1133,7 +1204,6 @@ def edit_course(course_id):
         'edit_course.html',
         course=course
     )
-
 
 
 
@@ -2986,6 +3056,174 @@ def uploaded_files(filename):
 # if __name__ == "__main__":
 #     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
 
+
+
+@app.route('/admin/homepage', methods=['GET', 'POST'])
+@login_required
+@admin_required
+def admin_homepage():
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    if request.method == 'POST':
+
+        section_key = request.form.get('section_key', '').strip()
+        title = request.form.get('title', '').strip()
+        subtitle = request.form.get('subtitle', '').strip()
+        button_text = request.form.get('button_text', '').strip()
+        button_link = request.form.get('button_link', '').strip()
+
+        if not section_key or not title:
+            flash("Section key and title are required.")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('admin_homepage'))
+
+        if not section_key.replace('_', '').isalnum():
+            flash("Invalid section key.")
+            cursor.close()
+            conn.close()
+            return redirect(url_for('admin_homepage'))
+
+        cursor.execute("""
+            INSERT INTO homepage_settings
+            (section_key, title, subtitle, button_text, button_link, is_active)
+            VALUES (%s, %s, %s, %s, %s, 1)
+            ON DUPLICATE KEY UPDATE
+                title = VALUES(title),
+                subtitle = VALUES(subtitle),
+                button_text = VALUES(button_text),
+                button_link = VALUES(button_link)
+        """, (
+            section_key, title, subtitle,
+            button_text, button_link
+        ))
+
+        conn.commit()
+        flash("Homepage feature saved successfully!")
+
+        cursor.close()
+        conn.close()
+
+        return redirect(url_for('admin_homepage'))
+
+    # Load selected feature for editing
+    edit_id = request.args.get('edit', type=int)
+    edit_section = None
+
+    if edit_id:
+        cursor.execute(
+            "SELECT * FROM homepage_settings WHERE id=%s",
+            (edit_id,)
+        )
+        edit_section = cursor.fetchone()
+
+    cursor.execute("""
+        SELECT *
+        FROM homepage_settings
+        ORDER BY id DESC
+    """)
+
+    sections = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return render_template(
+        'admin_homepage.html',
+        sections=sections,
+        edit_section=edit_section,
+        user_name=session.get('user_name'),
+        role=session.get('role'),
+        active_page='admin-homepage'
+    )
+
+
+@app.route('/admin/homepage/toggle/<int:section_id>', methods=['POST'])
+@login_required
+@admin_required
+def toggle_homepage_section(section_id):
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute("""
+        UPDATE homepage_settings
+        SET is_active = CASE
+            WHEN is_active = 1 THEN 0
+            ELSE 1
+        END
+        WHERE id=%s
+    """, (section_id,))
+
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    flash("Homepage feature status updated!")
+
+    return redirect(url_for('admin_homepage'))
+
+
+
+@app.route('/course-description/<int:course_id>')
+def public_course_description(course_id):
+
+    conn = get_db()
+    cursor = conn.cursor(dictionary=True)
+
+    cursor.execute(
+        "SELECT * FROM courses WHERE id=%s",
+        (course_id,)
+    )
+    course = cursor.fetchone()
+
+    if not course:
+        cursor.close()
+        conn.close()
+        return "Course not found", 404
+
+    cursor.execute("""
+        SELECT id, title, description, lesson_order,
+               pdf_file, ppt_file, quiz_docx, youtube_url
+        FROM lessons
+        WHERE course_id=%s
+        ORDER BY lesson_order ASC
+    """, (course_id,))
+
+    lessons = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    purchased = False
+
+    if session.get("user_id"):
+        conn = get_db()
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            SELECT id FROM purchases
+            WHERE user_id=%s
+              AND course_id=%s
+              AND payment_status='success'
+              AND expiry_date >= NOW()
+            LIMIT 1
+        """, (session["user_id"], course_id))
+
+        purchased = cursor.fetchone() is not None
+
+        cursor.close()
+        conn.close()
+
+    return render_template(
+        "course_description.html",
+        course=course,
+        lessons=lessons,
+        purchased=purchased
+    )
 
 
 

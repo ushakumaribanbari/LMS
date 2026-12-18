@@ -2060,6 +2060,184 @@ button:active,
 
 
 
+/* =========================================
+   PROFESSIONAL LMS COURSE CARDS
+========================================= */
+
+.course-container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 35px auto !important;
+    padding: 25px 30px !important;
+    box-sizing: border-box;
+
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 28px !important;
+
+    max-height: none !important;
+    overflow: visible !important;
+    align-items: stretch;
+}
+
+.course-card {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 510px !important;
+    box-sizing: border-box;
+
+    padding: 0 !important;
+    margin: 0;
+
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 10px;
+
+    background: linear-gradient(145deg, #142f4d, #0b1d33) !important;
+    border: 1px solid rgba(0, 198, 255, 0.18) !important;
+    border-radius: 18px !important;
+
+    text-align: left !important;
+    overflow: hidden;
+    position: relative;
+
+    box-shadow: 0 8px 25px rgba(0,0,0,0.22);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-7px) !important;
+    border-color: #00c6ff !important;
+    box-shadow: 0 15px 35px rgba(0,198,255,.18) !important;
+}
+
+.course-card .course-video {
+    width: 100% !important;
+    height: 175px !important;
+    min-height: 175px;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+    background: #102a47;
+    margin: 0;
+}
+
+.course-card h3 {
+    color: #ffffff !important;
+    font-size: 19px !important;
+    line-height: 1.4;
+    font-weight: 700;
+    text-align: left;
+    margin: 12px 18px 0 !important;
+    min-height: 52px;
+}
+
+.course-card .course-badge {
+    align-self: flex-start;
+    margin: 0 18px !important;
+    padding: 6px 13px;
+    font-size: 10px;
+    letter-spacing: .5px;
+    border-radius: 20px;
+}
+
+.course-card p {
+    color: #b9cadd !important;
+    font-size: 13px !important;
+    line-height: 1.6;
+    margin: 3px 18px !important;
+    text-align: left;
+}
+
+.course-card p[style*="facc15"] {
+    color: #facc15 !important;
+    font-weight: 600;
+}
+
+.course-card p[style*="22c55e"] {
+    color: #4ade80 !important;
+    font-size: 19px !important;
+    font-weight: 700;
+}
+
+.course-card .offer-timer {
+    color: #fbbf24 !important;
+    font-size: 11px !important;
+    margin-top: auto !important;
+    padding-top: 8px;
+}
+
+.course-card .preview-btn,
+.course-card .enroll-btn {
+    width: calc(100% - 36px);
+    box-sizing: border-box;
+    margin: 5px 18px !important;
+    padding: 12px 14px !important;
+    border-radius: 9px !important;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.course-card .preview-btn {
+    background: rgba(0,198,255,.12) !important;
+    border: 1px solid #00c6ff !important;
+    color: #ffffff !important;
+}
+
+.course-card .preview-btn:hover {
+    background: #0878ff !important;
+}
+
+.course-card .enroll-btn {
+    background: linear-gradient(90deg,#0878ff,#00c6ff) !important;
+    color: white !important;
+    border: none;
+}
+
+.course-card .progress-container {
+    margin: 8px 18px 0;
+    width: calc(100% - 36px);
+    box-sizing: border-box;
+}
+
+.course-card .progress-text {
+    margin: 0 18px 15px !important;
+    font-size: 11px !important;
+    color: #9fb4ca !important;
+}
+
+.course-card .wishlist-btn {
+    z-index: 20;
+    top: 12px;
+    right: 12px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .course-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        padding: 20px !important;
+        gap: 20px !important;
+    }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+    .course-container {
+        grid-template-columns: 1fr;
+        padding: 15px !important;
+        gap: 18px !important;
+    }
+
+    .course-card {
+        min-height: 490px !important;
+    }
+}
+
+
+
+
 
 
 
@@ -2098,6 +2276,135 @@ button:active,
         font-size: 19px;
     }
 }
+
+
+
+/* ===== PROFESSIONAL COURSE CARD DESIGN ===== */
+
+.course-container {
+    width: 100%;
+    max-width: 1380px;
+    margin: 35px auto !important;
+    padding: 25px 30px !important;
+    box-sizing: border-box;
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px !important;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.course-card {
+    width: 100% !important;
+    min-width: 0;
+    min-height: 510px !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    gap: 10px;
+    box-sizing: border-box;
+    background: linear-gradient(145deg, #142f4d, #0b1d33) !important;
+    border: 1px solid rgba(0,198,255,.18) !important;
+    border-radius: 18px !important;
+    text-align: left !important;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 8px 25px rgba(0,0,0,.22);
+    transition: .3s ease;
+}
+
+.course-card:hover {
+    transform: translateY(-7px) !important;
+    border-color: #00c6ff !important;
+    box-shadow: 0 15px 35px rgba(0,198,255,.2) !important;
+}
+
+.course-card .course-video {
+    width: 100% !important;
+    height: 175px !important;
+    object-fit: cover !important;
+    border-radius: 0 !important;
+}
+
+.course-card h3 {
+    color: white !important;
+    font-size: 19px !important;
+    font-weight: 700;
+    margin: 12px 18px 0 !important;
+    min-height: 52px;
+}
+
+.course-card p {
+    color: #b9cadd !important;
+    font-size: 13px !important;
+    line-height: 1.6;
+    margin: 3px 18px !important;
+}
+
+.course-card .course-badge {
+    align-self: flex-start;
+    margin: 0 18px !important;
+}
+
+.course-card .preview-btn,
+.course-card .enroll-btn {
+    width: calc(100% - 36px);
+    box-sizing: border-box;
+    margin: 5px 18px !important;
+    padding: 12px 14px !important;
+    border-radius: 9px !important;
+    font-weight: 700;
+}
+
+.course-card .preview-btn {
+    background: rgba(0,198,255,.12) !important;
+    border: 1px solid #00c6ff !important;
+    color: white !important;
+}
+
+.course-card .enroll-btn {
+    background: linear-gradient(90deg,#0878ff,#00c6ff) !important;
+    color: white !important;
+}
+
+.course-card .progress-container {
+    margin: 8px 18px 0;
+    width: calc(100% - 36px);
+    box-sizing: border-box;
+}
+
+.course-card .progress-text {
+    margin: 0 18px 15px !important;
+}
+
+.course-card .wishlist-btn {
+    z-index: 20;
+    top: 12px;
+    right: 12px;
+}
+
+/* TABLET */
+@media (max-width: 900px) {
+    .course-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+    .course-container {
+        grid-template-columns: 1fr;
+        padding: 15px !important;
+    }
+
+    .course-card {
+        min-height: 480px !important;
+    }
+}
+
+/* ===== END COURSE CARD DESIGN ===== */
 
 
     </style>
@@ -2522,92 +2829,78 @@ Get Started
 
 </section>
 
+
+
 <div class="course-container">
 
 {% for c in courses %}
-<div class="course-card">
-    <div class="wishlist-btn">❤</div>
 
-    <div class="wishlist-btn"
-    onclick="toggleHeart(this)">
-    ❤
+<div class="course-card">
+
+    <div class="wishlist-btn" onclick="toggleHeart(this)">
+        ❤
     </div>
 
+    {% if c.thumbnail %}
+    <img
+        src="{{ url_for('uploaded_files', filename=c.thumbnail) }}"
+        class="course-video"
+        alt="{{ c.title }}">
+    {% else %}
+    <div class="course-video"
+         style="display:flex; align-items:center; justify-content:center; color:white;">
+        📚 {{ c.title }}
+    </div>
+    {% endif %}
 
-
-{% if c.thumbnail %}
-<img
-    src="{{ url_for('uploaded_files', filename=c.thumbnail) }}"
-    class="course-video"
-    alt="{{ c.title }}">
-{% else %}
-<div class="course-video" style="display:flex; align-items:center; justify-content:center; color:white;">
-    📚 {{ c.title }}
-</div>
-{% endif %}
-
-<video class="hover-video" muted loop>
-    <source src="/uploads/python-preview.mp4" type="video/mp4">
-</video>
+    <video class="hover-video" muted loop>
+        <source src="/uploads/python-preview.mp4" type="video/mp4">
+    </video>
 
     <h3>{{ c.title }}</h3>
-    <span class="course-badge">
-🔥 BESTSELLER
-</span>
+
+    <span class="course-badge">🔥 BESTSELLER</span>
 
     <p>{{ c.description if c.description else 'No description available' }}</p>
 
-<p style="color:#facc15; margin:5px 0;">
-⭐ 4.8 | 👨‍🎓 12k Students
-</p>
+    <p style="color:#facc15; margin:5px 0;">
+        ⭐ 4.8 | 👨‍🎓 12k Students
+    </p>
 
-<p style="color:#22c55e;">₹{{ c.price }}</p>
-    <p class="offer-timer">
-⏳ Offer Ends In: 02:15:20
-</p>
+    <p style="color:#22c55e;">₹{{ c.price }}</p>
 
-    
-<button
-    class="preview-btn"
-    type="button"
-    onclick="openPreview()">
-    🎥 Preview
-</button>
-
-{% if c.id in purchased_courses %}
-
-<a href="/course/{{ c.id }}">
-    <button class="enroll-btn" type="button">
-        Continue Learning
-    </button>
-</a>
-
-{% else %}
-
-<button
-type="button"
-class="enroll-btn"
-onclick="payNow({{ c.id }})">
-
-    Buy Course - ₹{{ c.price }}
-
-</button>
-
-{% endif %}
-        <div class="progress-container">
-
-    <div class="progress-bar"></div>
-
-</div>
-
-<p class="progress-text">
-70% Completed
-</p>
+<a href="{{ url_for('public_course_description', course_id=c.id) }}"
+       class="preview-btn"
+       style="display:block; text-align:center; text-decoration:none;">
+        📖 Description
     </a>
 
+    {% if c.id in purchased_courses %}
+
+        <a href="/course/{{ c.id }}"
+           class="enroll-btn"
+           style="display:block; text-align:center; text-decoration:none;">
+            Continue Learning
+        </a>
+
+    {% else %}
+
+        <button
+            type="button"
+            class="enroll-btn"
+            onclick="payNow({{ c.id }})">
+            Purchase Now - ₹{{ c.price }}
+        </button>
+
+    {% endif %}
+
 </div>
+
 {% endfor %}
 
+</div>
+
+</div>
 <div style="
 display:flex;
 justify-content:center;
@@ -2648,45 +2941,47 @@ flex-wrap:wrap;
 
 </div>
 
+
+{% set features_heading = homepage_settings.get('features_heading') %}
+
+{% set feature_items = namespace(items=[]) %}
+
+{% for key, item in homepage_settings.items() %}
+    {% if key.startswith('feature_') and item.is_active %}
+        {% set feature_items.items = feature_items.items + [item] %}
+    {% endif %}
+{% endfor %}
+
+{% if features_heading and features_heading.is_active and feature_items.items %}
+
 <section class="features">
 
-<h1>Why Choose LMS PRO 🚀</h1>
+    <h1>{{ features_heading.title }}</h1>
 
-<div class="feature-container">
+    <div class="feature-container">
 
-        <a href="/courses" class="feature-link">
-          <div class="feature-box">
-          <h2>📹 Live Classes</h2>
-          <p>Attend interactive live coding sessions.</p>
-    </div>
- </a>
+        {% for feature in feature_items.items %}
 
-        <a href="/quiz/1" class="feature-link">
-        <div class="feature-box">
-            <h2>🤖 AI Quiz</h2>
-            <p>Automatically generated quizzes using AI.</p>
-        </div>
-    </a>
-        <a href="/my_courses" class="feature-link">
+        <a href="{{ feature.button_link or '#' }}"
+           class="feature-link">
 
-<div class="feature-box">
-    <h2>📜 Certificates</h2>
-    <p>Get certificates after course completion.</p>
-</div>
+            <div class="feature-box">
 
-</a>
+                <h2>{{ feature.title }}</h2>
 
-        <a href="/courses" class="feature-link">
-    <div class="feature-box">
-    <h2>💻 Real Projects</h2>
-    <p>Build industry-level real world projects.</p>
-</div>
+                <p>{{ feature.subtitle }}</p>
 
-</a>
+            </div>
+
+        </a>
+
+        {% endfor %}
 
     </div>
 
 </section>
+
+{% endif %}
 
 <section class="newsletter-section">
 

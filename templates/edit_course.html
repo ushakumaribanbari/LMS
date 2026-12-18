@@ -1,265 +1,609 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Edit Course</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <style>
-        * { box-sizing: border-box; }
+<title>Edit Course | AICORESYSTEM</title>
 
-        body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            margin: 0;
-            padding: 35px 15px;
-            min-height: 100vh;
-            background: linear-gradient(120deg, #102b46, #1d477e, #254e8d);
-            color: white;
-        }
+<style>
+* {
+    box-sizing: border-box;
+}
 
-        .page-header, .form-container {
-            max-width: 680px;
-            margin: 0 auto 25px;
-            border: 1px solid rgba(255,255,255,.2);
-            background: rgba(255,255,255,.09);
-            border-radius: 18px;
-            box-shadow: 0 15px 40px rgba(0,0,0,.2);
-            backdrop-filter: blur(12px);
-        }
+:root {
+    --bg: #071426;
+    --card: #12243a;
+    --card2: #192f48;
+    --blue: #0878db;
+    --cyan: #00c6ff;
+    --text: #f1f5f9;
+    --muted: #a9bdd2;
+    --border: rgba(0,198,255,.2);
+}
 
-        .page-header {
-            padding: 20px;
-            text-align: center;
-        }
+body {
+    margin: 0;
+    padding: 30px 15px;
+    min-height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
 
-        .page-header h2 {
-            margin: 0;
-            color: white;
-            font-size: 28px;
-        }
+.page-header {
+    max-width: 1050px;
+    margin: 0 auto 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
 
-        .form-container {
-            padding: 35px;
-        }
+.page-header h1 {
+    margin: 0;
+    font-size: 27px;
+}
 
-        label {
-            display: block;
-            margin: 17px 0 8px;
-            font-weight: 600;
-            color: #eaf5ff;
-        }
+.page-header p {
+    color: var(--muted);
+    margin: 6px 0 0;
+    font-size: 13px;
+}
 
-        input, textarea, select {
-            width: 100%;
-            padding: 13px 15px;
-            margin-bottom: 15px;
-            border: 1px solid rgba(255,255,255,.3);
-            border-radius: 9px;
-            background: rgba(8,29,58,.55);
-            color: white;
-            font-size: 14px;
-            outline: none;
-        }
+.back-btn {
+    display: inline-block;
+    padding: 11px 17px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--card);
+    color: white;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+}
 
-        select option {
-            background: #193c67;
-            color: white;
-        }
+.back-btn:hover {
+    background: #1d3c5b;
+}
 
-        input:focus, textarea:focus, select:focus {
-            border-color: #00c8ff;
-            box-shadow: 0 0 12px rgba(0,200,255,.3);
-        }
+.form-container {
+    max-width: 1050px;
+    margin: auto;
+}
 
-        textarea {
-            min-height: 125px;
-            resize: vertical;
-        }
+.form-section {
+    background: linear-gradient(145deg, #13253b, #102035);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,.16);
+}
 
-        input[type="file"] {
-            cursor: pointer;
-        }
+.section-heading {
+    margin: 0 0 8px;
+    font-size: 19px;
+    color: var(--cyan);
+}
 
-        input[type="file"]::file-selector-button {
-            background: linear-gradient(100deg,#00c9f5,#0878fa);
-            color: white;
-            border: 0;
-            padding: 10px 15px;
-            border-radius: 7px;
-            cursor: pointer;
-            margin-right: 12px;
-        }
+.section-description {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 22px;
+}
 
-        .preview-box {
-            margin: 10px 0 20px;
-            padding: 15px;
-            background: rgba(8,29,58,.4);
-            border: 1px dashed #58cfff;
-            border-radius: 12px;
-        }
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 0 20px;
+}
 
-        .preview-box img {
-            display: block;
-            width: 100%;
-            max-height: 220px;
-            object-fit: contain;
-            border-radius: 10px;
-            margin-top: 10px;
-        }
+.form-group {
+    margin-bottom: 17px;
+    min-width: 0;
+}
 
-        .file-link {
-            color: #05d4ff;
-            text-decoration: none;
-            display: inline-block;
-            margin: 5px 0 12px;
-        }
+.form-group.full {
+    grid-column: 1 / -1;
+}
 
-        .save-btn, .back-btn {
-            display: inline-block;
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 30px;
-            text-align: center;
-            text-decoration: none;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: .3s;
-        }
+label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e7f1fc;
+}
 
-        .save-btn {
-            margin-top: 15px;
-            color: white;
-            background: linear-gradient(100deg,#00c9f5,#0878fa);
-        }
+input, textarea, select {
+    display: block;
+    width: 100%;
+    padding: 13px 14px;
+    border: 1px solid #35516c;
+    border-radius: 9px;
+    background: #0d1e32;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: .2s;
+}
 
-        .back-btn {
-            margin-top: 14px;
-            color: white;
-            border: 1px solid #00c8ff;
-            background: rgba(0,145,235,.15);
-        }
+input::placeholder,
+textarea::placeholder {
+    color: #8299b0;
+}
 
-        .save-btn:hover, .back-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 0 20px rgba(0,195,255,.4);
-        }
+select option {
+    background: #12243a;
+    color: white;
+}
 
-        @media(max-width:600px) {
-            .form-container { padding: 22px 17px; }
-        }
-    </style>
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(0,198,255,.1);
+}
+
+textarea {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.help-text {
+    color: #91a8bf;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.current-file {
+    background: #1a3049;
+    border: 1px solid #35516c;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 12px 0 17px;
+}
+
+.current-file a {
+    color: var(--cyan);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.current-file a:hover {
+    text-decoration: underline;
+}
+
+.thumbnail-preview {
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+    background: #0a192a;
+    border: 1px solid #35516c;
+    margin-top: 12px;
+}
+
+.upload-input {
+    padding: 11px;
+    border: 1px dashed #47708e;
+    background: #0d1e32;
+}
+
+.upload-input::file-selector-button {
+    padding: 9px 13px;
+    border: 0;
+    border-radius: 7px;
+    background: linear-gradient(90deg, #0878db, #00bce9);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 12px;
+}
+
+.file-status {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.submit-area {
+    background: #12243a;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.submit-note {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.submit-btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 14px 25px;
+    color: white;
+    background: linear-gradient(90deg, #0878db, #00c6ff);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(0,198,255,.2);
+}
+
+.submit-btn:disabled {
+    opacity: .65;
+    cursor: wait;
+    transform: none;
+}
+
+@media(max-width:650px) {
+    body {
+        padding: 20px 10px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .form-section {
+        padding: 18px;
+    }
+
+    .page-header h1 {
+        font-size: 22px;
+    }
+
+    .submit-area {
+        align-items: stretch;
+    }
+
+    .submit-btn {
+        width: 100%;
+    }
+}
+</style>
 </head>
 
 <body>
 
-<div class="page-header">
-    <h2>✏️ Edit Course</h2>
-</div>
-
-<div class="form-container">
-
-<form method="POST" enctype="multipart/form-data">
-
-    <label>Course Title</label>
-    <input type="text" name="title"
-           value="{{ course.title }}" required>
-
-    <label>Course Description</label>
-    <textarea name="description">{{ course.description or '' }}</textarea>
-
-    <label>Price</label>
-    <input type="number" name="price"
-           value="{{ course.price or 0 }}" step="0.01">
-
-    <label>Category</label>
-    <select name="category">
-        {% for item in ['Programming','AI/ML','Cyber Security','Web Development','Data Science'] %}
-        <option value="{{ item }}"
-            {% if course.category == item %}selected{% endif %}>
-            {{ item }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <label>Level</label>
-    <select name="level">
-        {% for item in ['Beginner','Intermediate','Advanced'] %}
-        <option value="{{ item }}"
-            {% if course.level == item %}selected{% endif %}>
-            {{ item }}
-        </option>
-        {% endfor %}
-    </select>
-
-    <label>Current Course Thumbnail</label>
-
-    <div class="preview-box">
-        {% if course.thumbnail %}
-        <img
-            id="currentThumbnail"
-            src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
-            alt="Current Course Thumbnail">
-        {% else %}
-        <p>No thumbnail uploaded.</p>
-        {% endif %}
+<header class="page-header">
+    <div>
+        <h1>✏️ Edit Course</h1>
+        <p>Update course information, learning details and materials.</p>
     </div>
 
-    <label>Upload New Thumbnail (Optional)</label>
-    <input type="file" name="thumbnail_file"
-           id="thumbnail_file" accept="image/*">
-
-    <div class="preview-box" id="newPreviewBox" style="display:none;">
-        <p>New Thumbnail Preview</p>
-        <img id="thumbnailPreview" src="" alt="New Thumbnail">
-    </div>
-
-    <label>YouTube Embed Link</label>
-    <input type="text" name="video_url"
-           value="{{ course.video_url or '' }}"
-           placeholder="YouTube Embed Link">
-
-    <label>Current Course PDF</label>
-
-    {% if course.pdf_path %}
-    <a class="file-link"
-       href="{{ url_for('uploaded_files', filename=course.pdf_path) }}"
-       target="_blank">
-       📄 View Current PDF
+    <a href="{{ url_for('manage_course', course_id=course.id) }}"
+       class="back-btn">
+        ← Back to Manage Course
     </a>
-    {% else %}
-    <p>No PDF uploaded.</p>
-    {% endif %}
+</header>
 
-    <label>Upload New PDF (Optional)</label>
-    <input type="file" name="course_pdf" accept=".pdf">
+<main class="form-container">
 
-    <button type="submit" class="save-btn">
-        💾 Update Course
-    </button>
+<form method="POST"
+      enctype="multipart/form-data"
+      id="editCourseForm">
+
+    <!-- BASIC INFORMATION -->
+    <section class="form-section">
+
+        <h2 class="section-heading">📘 Basic Course Information</h2>
+        <p class="section-description">
+            Manage the course title, description, pricing and classification.
+        </p>
+
+        <div class="form-grid">
+
+            <div class="form-group full">
+                <label for="title">Course Title *</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    value="{{ course.title }}"
+                    placeholder="Enter course title"
+                    maxlength="200"
+                    required>
+            </div>
+
+            <div class="form-group full">
+                <label for="description">Course Description</label>
+                <textarea
+                    id="description"
+                    name="description"
+                    placeholder="Describe what students will learn...">{{ course.description or '' }}</textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="price">Course Price (₹) *</label>
+                <input
+                    type="number"
+                    id="price"
+                    name="price"
+                    value="{{ course.price or 0 }}"
+                    min="0"
+                    step="0.01"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="duration">Course Duration</label>
+                <input
+                    type="text"
+                    id="duration"
+                    name="duration"
+                    value="{{ course.duration or '' }}"
+                    placeholder="Example: 3 Months / 40 Hours">
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select name="category" id="category">
+                    {% for item in ['Programming','AI/ML','Cyber Security','Web Development','Data Science'] %}
+                    <option value="{{ item }}"
+                        {% if course.category == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="level">Course Level</label>
+                <select name="level" id="level">
+                    {% for item in ['Beginner','Intermediate','Advanced'] %}
+                    <option value="{{ item }}"
+                        {% if course.level == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- LEARNING INFORMATION -->
+    <section class="form-section">
+
+        <h2 class="section-heading">🎯 Learning Information</h2>
+        <p class="section-description">
+            Explain the learning objectives and intended audience.
+        </p>
+
+        <div class="form-group">
+            <label for="learning_outcomes">What Will Students Learn?</label>
+            <textarea
+                id="learning_outcomes"
+                name="learning_outcomes"
+                placeholder="Enter learning outcomes, one per line...">{{ course.learning_outcomes or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="prerequisites">Prerequisites</label>
+            <textarea
+                id="prerequisites"
+                name="prerequisites"
+                placeholder="What should students know before starting?">{{ course.prerequisites or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="tools_required">Tools & Software Required</label>
+            <textarea
+                id="tools_required"
+                name="tools_required"
+                placeholder="Example: VS Code, Python, MySQL...">{{ course.tools_required or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="target_audience">Target Audience</label>
+            <textarea
+                id="target_audience"
+                name="target_audience"
+                placeholder="Example: Beginners, College Students...">{{ course.target_audience or '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="career_outcomes">Career Outcomes</label>
+            <textarea
+                id="career_outcomes"
+                name="career_outcomes"
+                placeholder="Example: Python Developer, Backend Developer...">{{ course.career_outcomes or '' }}</textarea>
+        </div>
+
+    </section>
+
+    <!-- THUMBNAIL -->
+    <section class="form-section">
+
+        <h2 class="section-heading">🖼 Course Thumbnail</h2>
+        <p class="section-description">
+            The course thumbnail is displayed on the Home Page and Description Page.
+        </p>
+
+        <div class="current-file">
+
+            <label>Current Course Thumbnail</label>
+
+            {% if course.thumbnail %}
+                <img
+                    id="currentThumbnail"
+                    class="thumbnail-preview"
+                    src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
+                    alt="{{ course.title }}">
+            {% else %}
+                <p class="file-status">No thumbnail uploaded yet.</p>
+            {% endif %}
+
+        </div>
+
+        <div class="form-group">
+            <label for="thumbnail_file">Upload New Thumbnail (Optional)</label>
+
+            <input
+                type="file"
+                name="thumbnail_file"
+                id="thumbnail_file"
+                class="upload-input"
+                accept="image/png,image/jpeg,image/webp">
+
+            <p class="help-text">
+                Supported formats: JPG, PNG, WEBP. Uploading a new image replaces the current thumbnail after the form is successfully saved.
+            </p>
+        </div>
+
+        <div id="newPreviewBox" class="current-file" hidden>
+            <label>New Thumbnail Preview</label>
+            <img
+                id="thumbnailPreview"
+                class="thumbnail-preview"
+                src=""
+                alt="New thumbnail preview">
+        </div>
+
+    </section>
+
+    <!-- VIDEO AND PDF -->
+    <section class="form-section">
+
+        <h2 class="section-heading">🎬 Course Media & Resources</h2>
+        <p class="section-description">
+            Manage the course video link and downloadable PDF material.
+        </p>
+
+        <div class="form-group">
+            <label for="video_url">YouTube Embed Link</label>
+            <input
+                type="text"
+                id="video_url"
+                name="video_url"
+                value="{{ course.video_url or '' }}"
+                placeholder="YouTube Embed Link (optional)">
+        </div>
+
+        <div class="form-group">
+
+            <label>Current Course PDF</label>
+
+            <div class="current-file">
+                {% if course.pdf_path %}
+                    <a
+                        href="{{ url_for('uploaded_files', filename=course.pdf_path) }}"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        📄 View Current Course PDF
+                    </a>
+                {% else %}
+                    <span class="file-status">No course PDF uploaded.</span>
+                {% endif %}
+            </div>
+
+            <label for="course_pdf">Upload New Course PDF (Optional)</label>
+
+            <input
+                type="file"
+                name="course_pdf"
+                id="course_pdf"
+                class="upload-input"
+                accept=".pdf,application/pdf">
+
+            <p class="help-text">
+                Select a new PDF only when you want to replace the current course PDF.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- SAVE -->
+    <div class="submit-area">
+
+        <div>
+            <strong>Ready to save changes?</strong>
+            <div class="submit-note">
+                Updated information will be used on the course pages.
+            </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="saveButton">
+            💾 Update Course
+        </button>
+
+    </div>
 
 </form>
 
-<a href="{{ url_for('manage_course', course_id=course.id) }}"
-   class="back-btn">
-   ← Back to Manage Course
-</a>
-
-</div>
+</main>
 
 <script>
-document.getElementById("thumbnail_file").addEventListener("change", function(event) {
-    const file = event.target.files[0];
-    const preview = document.getElementById("thumbnailPreview");
-    const box = document.getElementById("newPreviewBox");
+const thumbnailInput = document.getElementById("thumbnail_file");
+const previewBox = document.getElementById("newPreviewBox");
+const previewImage = document.getElementById("thumbnailPreview");
 
-    if (file && file.type.startsWith("image/")) {
-        preview.src = URL.createObjectURL(file);
-        box.style.display = "block";
-    } else {
-        preview.src = "";
-        box.style.display = "none";
+let previewUrl = null;
+
+thumbnailInput.addEventListener("change", function(event) {
+
+    const file = event.target.files[0];
+
+    if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+        previewUrl = null;
     }
+
+    if (!file) {
+        previewBox.hidden = true;
+        previewImage.src = "";
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        alert("Please select a JPG, PNG or WEBP image.");
+        thumbnailInput.value = "";
+        previewBox.hidden = true;
+        return;
+    }
+
+    previewUrl = URL.createObjectURL(file);
+    previewImage.src = previewUrl;
+    previewBox.hidden = false;
+});
+
+document.getElementById("editCourseForm").addEventListener("submit", function() {
+
+    const button = document.getElementById("saveButton");
+
+    if (!this.checkValidity()) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Saving Changes...";
 });
 </script>
 
