@@ -2843,7 +2843,7 @@ Get Started
 
     {% if c.thumbnail %}
     <img
-        src="{{ url_for('uploaded_files', filename=c.thumbnail) }}"
+        src="{% if c.thumbnail.startswith('http') %}{{ c.thumbnail }}{% else %}{{ url_for('uploaded_files', filename=c.thumbnail) }}{% endif %}"
         class="course-video"
         alt="{{ c.title }}">
     {% else %}
