@@ -286,13 +286,15 @@ body {
     </div>
 
     <div>
-        {% if course.thumbnail %}
-            <img
-                class="hero-image"
-                src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
-                alt="{{ course.title }}"
-            >
-        {% else %}
+        
+{% if course.thumbnail %}
+    <img
+        class="hero-image"
+        src="{% if course.thumbnail.startswith('http') %}{{ course.thumbnail }}{% else %}{{ url_for('uploaded_files', filename=course.thumbnail) }}{% endif %}"
+        alt="{{ course.title }}"
+    >
+{% else %}
+
             <div class="hero-image"
                  style="display:flex;align-items:center;justify-content:center;">
                 📚 {{ course.title }}

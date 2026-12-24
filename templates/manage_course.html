@@ -444,13 +444,15 @@
             </div>
 
             <div>
-                {% if course.thumbnail %}
-                    <img
-                        src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
-                        class="mc-thumbnail"
-                        alt="{{ course.title }}"
-                    >
-                {% else %}
+                
+{% if course.thumbnail %}
+    <img
+        src="{% if course.thumbnail.startswith('http') %}{{ course.thumbnail }}{% else %}{{ url_for('uploaded_files', filename=course.thumbnail) }}{% endif %}"
+        class="mc-thumbnail"
+        alt="{{ course.title }}"
+    >
+{% else %}
+
                     <div class="mc-placeholder">
                         📷 Course thumbnail not uploaded
                     </div>

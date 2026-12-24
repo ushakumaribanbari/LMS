@@ -444,13 +444,15 @@ textarea {
 
             <label>Current Course Thumbnail</label>
 
-            {% if course.thumbnail %}
-                <img
-                    id="currentThumbnail"
-                    class="thumbnail-preview"
-                    src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
-                    alt="{{ course.title }}">
-            {% else %}
+           
+{% if course.thumbnail %}
+    <img
+        id="currentThumbnail"
+        class="thumbnail-preview"
+        src="{% if course.thumbnail.startswith('http') %}{{ course.thumbnail }}{% else %}{{ url_for('uploaded_files', filename=course.thumbnail) }}{% endif %}"
+        alt="{{ course.title }}">
+{% else %}
+
                 <p class="file-status">No thumbnail uploaded yet.</p>
             {% endif %}
 

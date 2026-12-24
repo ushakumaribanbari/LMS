@@ -199,12 +199,14 @@
 
         <div class="course-card">
 
-            {% if course.thumbnail %}
-            <img
-                src="{{ url_for('uploaded_files', filename=course.thumbnail) }}"
-                alt="{{ course.title }}"
-                style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
-            {% endif %}
+            
+{% if course.thumbnail %}
+<img
+    src="{% if course.thumbnail.startswith('http') %}{{ course.thumbnail }}{% else %}{{ url_for('uploaded_files', filename=course.thumbnail) }}{% endif %}"
+    alt="{{ course.title }}"
+    style="width:100%; height:180px; object-fit:cover; border-radius:10px;">
+{% endif %}
+
 
             <div class="course-body">
 

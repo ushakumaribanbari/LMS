@@ -47,6 +47,7 @@ import json
 import requests
 import mysql.connector
 import razorpay
+import cloudinary.uploader
 
 app = Flask(__name__)
 load_dotenv()
@@ -915,6 +916,7 @@ def create_order(course_id):
 
 
 
+
 # ---------------- ADD COURSE ----------------
 @app.route('/add-course', methods=['GET', 'POST'])
 @login_required
@@ -938,7 +940,7 @@ def add_course():
         target_audience = request.form.get('target_audience')
         career_outcomes = request.form.get('career_outcomes')
 
-        # ---------------- THUMBNAIL UPLOAD ----------------
+        # ---------------- THUMBNAIL UPLOAD (CLOUDINARY) ----------------
         thumbnail_file = request.files.get('thumbnail_file')
         thumbnail_path = ""
 
@@ -949,27 +951,29 @@ def add_course():
         allowed_extensions = {'png', 'jpg', 'jpeg', 'webp', 'gif'}
 
         original_filename = secure_filename(thumbnail_file.filename)
-        extension = original_filename.rsplit('.', 1)[-1].lower() if '.' in original_filename else ''
+        extension = (
+            original_filename.rsplit('.', 1)[-1].lower()
+            if '.' in original_filename else ''
+        )
 
         if extension not in allowed_extensions:
             flash("Only PNG, JPG, JPEG, WEBP and GIF images are allowed.", "error")
             return redirect(url_for('add_course'))
 
-        # Unique filename
-        thumbnail_filename = f"{uuid.uuid4().hex}.{extension}"
+        # Upload thumbnail to Cloudinary
+        try:
+            upload_result = cloudinary.uploader.upload(
+                thumbnail_file,
+                folder="lms/thumbnails",
+                resource_type="image"
+            )
 
-        # Save inside uploads/thumbnails
-        thumbnail_folder = os.path.join(
-            app.root_path, 'uploads', 'thumbnails'
-        )
-        os.makedirs(thumbnail_folder, exist_ok=True)
+            thumbnail_path = upload_result["secure_url"]
 
-        thumbnail_file.save(
-            os.path.join(thumbnail_folder, thumbnail_filename)
-        )
-
-        # Database path relative to uploads folder
-        thumbnail_path = "thumbnails/" + thumbnail_filename
+        except Exception as e:
+            print("Cloudinary thumbnail upload error:", str(e))
+            flash("Thumbnail upload failed. Please try again.", "error")
+            return redirect(url_for('add_course'))
 
         # ---------------- PDF UPLOAD ----------------
         pdf_file = request.files.get("course_pdf")
@@ -1109,30 +1113,38 @@ def edit_course(course_id):
         thumbnail_path = course.get('thumbnail') or ""
         pdf_path = course.get('pdf_path') or ""
 
-        # Optional new thumbnail
+        # Optional new thumbnail - CLOUDINARY
         thumbnail_file = request.files.get('thumbnail_file')
 
         if thumbnail_file and thumbnail_file.filename:
 
-            extension = thumbnail_file.filename.rsplit('.', 1)[-1].lower()
+            original_filename = secure_filename(thumbnail_file.filename)
+
+            extension = (
+                original_filename.rsplit('.', 1)[-1].lower()
+                if '.' in original_filename else ''
+            )
 
             if extension not in ['jpg', 'jpeg', 'png', 'webp', 'gif']:
                 cursor.close()
                 conn.close()
                 return "Invalid thumbnail format", 400
 
-            thumbnail_filename = f"{uuid.uuid4().hex}.{extension}"
+            try:
+                upload_result = cloudinary.uploader.upload(
+                    thumbnail_file,
+                    folder="lms/thumbnails",
+                    resource_type="image"
+                )
 
-            thumbnail_folder = os.path.join(
-                app.root_path, 'uploads', 'thumbnails'
-            )
-            os.makedirs(thumbnail_folder, exist_ok=True)
+                thumbnail_path = upload_result["secure_url"]
 
-            thumbnail_file.save(
-                os.path.join(thumbnail_folder, thumbnail_filename)
-            )
-
-            thumbnail_path = "thumbnails/" + thumbnail_filename
+            except Exception as e:
+                print("Cloudinary thumbnail upload error:", str(e))
+                cursor.close()
+                conn.close()
+                flash("Thumbnail upload failed. Please try again.", "error")
+                return redirect(url_for('edit_course', course_id=course_id))
 
         # Optional new PDF
         pdf_file = request.files.get('course_pdf')
